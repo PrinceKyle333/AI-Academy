@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night-950: #05071a;
+  --color-night-900: #0a0f2c;
+  --color-night-800: #10173f;
+  --color-night-700: #182157;
+  --color-night-600: #222e73;
+  --color-line: #2c3a80;
+  --color-ink: #e8ecff;
+  --color-muted: #8f9bd0;
+  --color-holo: #5ef2ff;
+  --color-volt: #3d8bff;
+  --color-nebula: #a78bfa;
+  --color-sun: #ffc857;
+  --color-ember: #ff7a59;
+  --color-leaf: #5dffb0;
+  --color-alert: #ff5e7a;
+
+  --font-display: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-twinkle: twinkle 3.5s ease-in-out infinite;
+  --animate-drift: drift 14s linear infinite;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-flicker: flicker 5s steps(1) infinite;
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+  }
+  @keyframes drift {
+    from { transform: translateY(0); opacity: 0; }
+    10% { opacity: 0.9; }
+    to { transform: translateY(-110vh); opacity: 0; }
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    41% { opacity: 1; }
+    42% { opacity: 0.25; }
+    43% { opacity: 1; }
+    77% { opacity: 1; }
+    78% { opacity: 0.4; }
+    79% { opacity: 0.9; }
+  }
+}
+
+/* Signature chamfered shape: clipped top-right and bottom-left corners. */
+@utility chamfer {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+@utility chamfer-sm {
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-night-950);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-holo) 40%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-holo);
+  outline-offset: 2px;
+}
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Subtle scanline texture used on holographic panels */
+.scanlines {
+  background-image: repeating-linear-gradient(to bottom, rgba(94, 242, 255, 0.035) 0 1px, transparent 1px 4px);
+}

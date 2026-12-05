@@ -3,6 +3,8 @@ import type { Interactable } from "@/types/game";
 export const WORLD = { w: 2400, h: 1800 };
 export const PLAZA = { x: 1200, y: 900, r: 270 };
 export const SPAWN = { x: 1200, y: 1260 };
+/** Where travelers appear when they come back through the World Gate. */
+export const ARRIVAL = { x: 1200, y: 1330 };
 
 export const ACADEMY = { x: 1200, y: 545 };
 export const DORM = { x: 470, y: 975 };
@@ -38,7 +40,7 @@ export const INTERACTABLES: Interactable[] = [
   { id: "orion", label: "ORION Signal", verb: "Inspect", x: PLAZA.x, y: PLAZA.y, radius: 140 },
   { id: "dorm", label: "Dormitory Wardrobe", verb: "Enter", x: DORM.x, y: DORM.y + 30, radius: 110 },
   { id: "academy", label: "Lecture Halls", verb: "Inspect", x: ACADEMY.x, y: ACADEMY.y + 30, radius: 85 },
-  { id: "gate", label: "World Gate", verb: "Inspect", x: GATE.x, y: GATE.y - 50, radius: 120 },
+  { id: "gate", label: "World Gate", verb: "Use", x: GATE.x, y: GATE.y - 50, radius: 120 },
 ];
 
 export const TREES: [number, number][] = [

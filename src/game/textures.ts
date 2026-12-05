@@ -34,6 +34,7 @@ export async function loadCharacterTextures(scene: Phaser.Scene, player: Appeara
     ["npc-nova", avatarSvg(CHARACTERS.nova.appearance!, { scale: 2 })],
     ["npc-pixel", avatarSvg(CHARACTERS.pixel.appearance!, { scale: 2 })],
     ["npc-circuit", avatarSvg(CHARACTERS.circuit.appearance!, { scale: 2 })],
+    ["npc-echo", avatarSvg(CHARACTERS.echo.appearance!, { scale: 2 })],
     ...BYTE_MOODS.map((m) => [`byte-${m}`, byteSvg(m, 120)] as [string, string]),
   ];
   let done = 0;
@@ -71,6 +72,15 @@ export function makeProceduralTextures(scene: Phaser.Scene) {
   g.fillCircle(46, 8, 1.2);
   g.fillCircle(18, 52, 1.2);
   g.generateTexture("lawn", 64, 64);
+
+  // Forest moss tile
+  g.clear();
+  g.fillStyle(0x12241c, 1).fillRect(0, 0, 64, 64);
+  const tufts: [number, number][] = [[10, 14], [26, 44], [44, 20], [54, 52], [34, 60], [14, 36], [58, 30], [38, 34], [4, 56]];
+  g.lineStyle(1.5, 0x1d3a2a, 1);
+  for (const [x, y] of tufts) g.lineBetween(x, y, x - 2, y - 5).lineBetween(x, y, x + 2, y - 5);
+  g.fillStyle(0x2a5a3e, 0.9).fillCircle(48, 8, 1.4).fillCircle(20, 54, 1.2).fillCircle(6, 26, 1);
+  g.generateTexture("moss", 64, 64);
 
   // Invisible physics body
   g.clear();

@@ -26,7 +26,10 @@ export interface DialogueLine {
   event?: string;
 }
 
-export type InteractableId = "nova" | "pixel" | "circuit" | "board" | "orion" | "dorm" | "academy" | "gate";
+/** Interactables are keyed per region (e.g. "nova", "trap-3", "station"). */
+export type InteractableId = string;
+
+export type RegionId = "hub" | "forest" | "city" | "lab" | "valley";
 
 export interface Interactable {
   id: InteractableId;
@@ -52,7 +55,7 @@ export interface CosmeticOption<T extends string> {
   unlock?: Unlock;
 }
 
-export type ToastKind = "xp" | "level" | "rank" | "achievement" | "cosmetic" | "shard" | "info";
+export type ToastKind = "xp" | "level" | "rank" | "achievement" | "cosmetic" | "shard" | "info" | "sample";
 
 export interface Toast {
   id: number;

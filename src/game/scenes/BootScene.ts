@@ -2,6 +2,8 @@ import Phaser from "phaser";
 import { bus } from "../bus";
 import { isAlive, loadCharacterTextures, makeProceduralTextures } from "../textures";
 import { displayFont } from "../world/props";
+import { REGIONS } from "@/data/regions";
+import { useGameStore } from "@/store/gameStore";
 import type { Appearance } from "@/types/game";
 
 export class BootScene extends Phaser.Scene {
@@ -23,7 +25,7 @@ export class BootScene extends Phaser.Scene {
       await loadCharacterTextures(this, appearance, (p) => bus.emit("boot:progress", 0.1 + p * 0.85));
       if (!isAlive(this)) return; // game destroyed while loading
       bus.emit("boot:progress", 1);
-      this.scene.start("Hub");
+      this.scene.start(REGIONS[useGameStore.getState().region]?.scene ?? "Hub");
     } catch (err) {
       console.error("[AI Academy] Boot failed", err);
     }

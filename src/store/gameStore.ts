@@ -1,15 +1,18 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { Appearance, MissionRecord } from "@/types/game";
+import type { Appearance, MissionRecord, RegionId } from "@/types/game";
 import { DEFAULT_APPEARANCE, unlockedCosmeticLabels } from "@/data/cosmetics";
 import { levelFromXp, rankForLevel } from "@/data/progression";
 import { achievementById } from "@/data/achievements";
-import { ORIENTATION } from "@/data/missions";
+import { CHALLENGES, ORIENTATION } from "@/data/missions";
+import { REGIONS, REGION_ORDER, isRegionOpen, regionForShard } from "@/data/regions";
 import { toast } from "./uiStore";
 import { audio } from "@/lib/audio";
 
 export const SHARD_XP = 25;
-export const TOTAL_SHARDS = 3;
+export const TOTAL_SHARDS = Object.values(REGIONS).reduce((n, r) => n + r.shards.length, 0);
+
+type Pos = { x: number; y: number };
 
 interface Progress {
   hasSave: boolean;
@@ -19,7 +22,10 @@ interface Progress {
   missions: Record<string, MissionRecord>;
   shards: string[];
   achievements: string[];
-  hubPosition: { x: number; y: number } | null;
+  /** Region the player is currently in. */
+  region: RegionId;
+  /** Last known position per region (null = use the region's spawn). */
+  positions: Partial<Record<RegionId, Pos | null>>;
 }
 
 interface GameState extends Progress {
@@ -30,7 +36,9 @@ interface GameState extends Progress {
   unlockAchievement: (id: string) => void;
   collectShard: (id: string) => void;
   completeMission: (id: string, stars: number, score: number) => { xp: number; firstClear: boolean; improved: boolean };
-  setHubPosition: (pos: { x: number; y: number } | null) => void;
+  setPosition: (region: RegionId, pos: Pos | null) => void;
+  /** Moves the player to another region, arriving at `arrival` (or the region's spawn). */
+  travel: (region: RegionId, arrival?: Pos | null) => void;
   resetProgress: () => void;
 }
 
@@ -42,7 +50,8 @@ const fresh = (): Progress => ({
   missions: {},
   shards: [],
   achievements: [],
-  hubPosition: null,
+  region: "hub",
+  positions: {},
 });
 
 export const useGameStore = create<GameState>()(
@@ -93,16 +102,19 @@ export const useGameStore = create<GameState>()(
         collectShard: (id) => {
           if (get().shards.includes(id)) return;
           tracked(() => set((s) => ({ shards: [...s.shards, id], xp: s.xp + SHARD_XP })));
-          const n = get().shards.length;
-          toast({ kind: "shard", title: `Data shard ${n}/${TOTAL_SHARDS}`, detail: `+${SHARD_XP} XP` });
-          if (n >= TOTAL_SHARDS) get().unlockAchievement("shard_seeker");
+          const region = regionForShard(id);
+          const shards = get().shards;
+          const n = region ? region.shards.filter((s) => shards.includes(s)).length : shards.length;
+          const total = region ? region.shards.length : TOTAL_SHARDS;
+          toast({ kind: "shard", title: `Data shard ${n}/${total}`, detail: `${region ? `${region.name} · ` : ""}+${SHARD_XP} XP` });
+          if (region?.shardAchievement && n >= total) get().unlockAchievement(region.shardAchievement);
         },
 
         completeMission: (id, stars, score) => {
           const prev = get().missions[id];
           const prevStars = prev?.status === "completed" ? prev.stars : 0;
           const firstClear = prev?.status !== "completed";
-          const def = ORIENTATION;
+          const def = CHALLENGES[id] ?? ORIENTATION;
           const xp = (firstClear ? def.baseXp : 0) + Math.max(0, stars - prevStars) * def.xpPerStar;
           tracked(() =>
             set((s) => ({
@@ -121,18 +133,30 @@ export const useGameStore = create<GameState>()(
           return { xp, firstClear, improved: stars > prevStars };
         },
 
-        setHubPosition: (pos) => set({ hubPosition: pos }),
+        setPosition: (region, pos) => set((s) => ({ positions: { ...s.positions, [region]: pos } })),
+
+        travel: (region, arrival = null) => set((s) => ({ region, positions: { ...s.positions, [region]: arrival } })),
 
         resetProgress: () => set(fresh()),
       };
     },
     {
       name: "ai-academy-save",
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<Progress> & { hubPosition?: Pos | null };
+        if (version < 2) {
+          // v1 only had the hub: carry its position over.
+          p.region = "hub";
+          p.positions = { hub: p.hubPosition ?? null };
+          delete p.hubPosition;
+        }
+        return p as Progress;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         hasSave: s.hasSave, appearance: s.appearance, xp: s.xp, flags: s.flags, missions: s.missions,
-        shards: s.shards, achievements: s.achievements, hubPosition: s.hubPosition,
+        shards: s.shards, achievements: s.achievements, region: s.region, positions: s.positions,
       }),
     },
   ),

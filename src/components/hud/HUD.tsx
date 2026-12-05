@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Circle, Home, Settings, Target, User } from "lucide-react";
+import { CheckCircle2, Circle, Home, Map as MapIcon, Settings, Target, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Avatar, ByteImage } from "@/components/characters/Avatar";
-import { ORIENTATION, currentObjective, objectiveDone } from "@/data/missions";
+import { activeMission, currentObjective, missionComplete, objectiveDone } from "@/data/missions";
+import { REGIONS } from "@/data/regions";
 import { levelProgress, rankForLevel } from "@/data/progression";
 import { audio } from "@/lib/audio";
 import { bus } from "@/game/bus";
@@ -55,7 +56,9 @@ function PlayerCard({ onClick }: { onClick: () => void }) {
 
 function ObjectiveTracker() {
   const flags = useGameStore((s) => s.flags);
-  const done = useGameStore((s) => s.missions[ORIENTATION.id]?.status === "completed");
+  const region = useGameStore((s) => s.region);
+  const mission = activeMission(region, flags);
+  const done = missionComplete(mission, flags);
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className="chamfer pointer-events-auto w-72 bg-night-900/85 sm:w-80">
@@ -65,9 +68,10 @@ function ObjectiveTracker() {
       </button>
       {!collapsed && (
         <div className="px-4 pb-3.5">
-          <div className="font-display text-[15px] font-bold leading-tight">{ORIENTATION.title}</div>
+          <div className="font-display text-[15px] font-bold leading-tight">{mission.title}</div>
+          {mission.region !== region && <div className="text-[11px] text-muted">{REGIONS[mission.region].name}</div>}
           <ul className="mt-2 space-y-1.5">
-            {ORIENTATION.objectives.map((o) => {
+            {mission.objectives.map((o) => {
               const ok = objectiveDone(o, flags);
               return (
                 <li key={o.id} className={`flex items-start gap-2 text-[13px] leading-snug ${ok ? "text-muted line-through decoration-muted/40" : "text-ink"}`}>
@@ -77,7 +81,13 @@ function ObjectiveTracker() {
               );
             })}
           </ul>
-          {done && <p className="mt-2 text-xs text-holo">Report back to Professor Nova — and look for hidden data shards!</p>}
+          {done && (
+            <p className="mt-2 text-xs text-holo">
+              {mission.region === "hub"
+                  ? "Report back to Professor Nova, then head through the World Gate!"
+                  : "Report back to Professor Nova at the academy!"}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -86,10 +96,23 @@ function ObjectiveTracker() {
 
 function ByteHint() {
   const flags = useGameStore((s) => s.flags);
-  const shards = useGameStore((s) => s.shards.length);
-  const obj = currentObjective(flags);
+  const region = useGameStore((s) => s.region);
+  const shardIds = useGameStore((s) => s.shards);
+  const mission = activeMission(region, flags);
+  const obj = currentObjective(mission, flags);
   const [open, setOpen] = useState(false);
-  const hint = obj ? obj.hint : shards < 3 ? `There are still ${3 - shards} data shards hidden around the academy. Try the far corners of the map!` : "Everything's done here! The World Gate should open soon.";
+  const r = REGIONS[region];
+  const left = r.shards.filter((id) => !shardIds.includes(id)).length;
+  const away = mission.region !== region;
+  const hint = obj && !away
+    ? obj.hint
+    : obj && away
+      ? `Our next mission is in the ${REGIONS[mission.region].name}. Open the map or use the World Gate to travel there.`
+      : left > 0
+        ? `There ${left === 1 ? "is" : "are"} still ${left} data shard${left === 1 ? "" : "s"} hidden in the ${r.name}. Try the far corners!`
+        : flags.forest_restored
+          ? "While the lab gate stabilizes, let's replay our challenges and go for 3 stars everywhere."
+          : "Everything's done here! Let's check the World Gate.";
 
   // Pop the hint up briefly whenever the objective changes
   useEffect(() => {
@@ -97,7 +120,7 @@ function ByteHint() {
     setOpen(true);
     const t = setTimeout(() => setOpen(false), 6500);
     return () => clearTimeout(t);
-  }, [obj?.id, flags.byte_online]);
+  }, [obj?.id, flags.byte_online, region]);
 
   if (!flags.byte_online) return null;
   return (
@@ -153,13 +176,15 @@ function InteractPrompt({ near }: { near: Interactable | null }) {
   );
 }
 
-export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onMenu }: { near: Interactable | null; showControls: boolean; hideBottom?: boolean; onProfile: () => void; onSettings: () => void; onMenu: () => void }) {
+export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onMap, onMenu }: { near: Interactable | null; showControls: boolean; hideBottom?: boolean; onProfile: () => void; onSettings: () => void; onMap: () => void; onMenu: () => void }) {
+  const mapUnlocked = useGameStore((s) => !!s.flags.quiz_done);
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <PlayerCard onClick={onProfile} />
         <div className="flex flex-col items-end gap-2">
           <div className="flex gap-1 sm:gap-1.5">
+            {mapUnlocked && <IconButton label="World map" onClick={onMap}><MapIcon size={19} /></IconButton>}
             <IconButton label="Trainer profile" onClick={onProfile}><User size={19} /></IconButton>
             <IconButton label="Settings" onClick={onSettings}><Settings size={19} /></IconButton>
             <IconButton label="Main menu" onClick={onMenu}><Home size={19} /></IconButton>
@@ -192,7 +217,8 @@ export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onM
 
 function ObjectiveTrackerMobile() {
   const flags = useGameStore((s) => s.flags);
-  const obj = currentObjective(flags);
+  const region = useGameStore((s) => s.region);
+  const obj = currentObjective(activeMission(region, flags), flags);
   if (!obj) return null;
   return (
     <div className="chamfer-sm pointer-events-auto max-w-40 bg-night-900/85 px-3 py-2 text-xs">

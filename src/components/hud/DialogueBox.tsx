@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar, ByteImage, OrionImage } from "@/components/characters/Avatar";
 import { CHARACTERS } from "@/data/characters";
 import { audio } from "@/lib/audio";
@@ -38,6 +38,8 @@ export function DialogueBox({ lines, player, onLine, onComplete }: Props) {
   const len = line.text.length;
   const visible = speed === 0 ? len : Math.min(shown, len);
   const done = visible >= len;
+  // The box stays mounted while it fades out: finish only once, however many keys are pressed.
+  const finished = useRef(false);
 
   useEffect(() => {
     onLine?.(line);
@@ -54,6 +56,7 @@ export function DialogueBox({ lines, player, onLine, onComplete }: Props) {
   }, [shown, done, speed, line.speaker]);
 
   const advance = useCallback(() => {
+    if (finished.current) return;
     if (!done) {
       setShown(len);
       return;
@@ -62,7 +65,10 @@ export function DialogueBox({ lines, player, onLine, onComplete }: Props) {
     if (idx < lines.length - 1) {
       setIdx((i) => i + 1);
       setShown(0);
-    } else onComplete();
+    } else {
+      finished.current = true;
+      onComplete();
+    }
   }, [done, len, idx, lines.length, onComplete]);
 
   useEffect(() => {

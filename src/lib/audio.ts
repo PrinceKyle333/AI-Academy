@@ -3,7 +3,7 @@
  * so the game ships with no audio files. The context starts on the first user gesture.
  */
 export type SfxName = "click" | "hover" | "confirm" | "error" | "blip" | "reward" | "levelup" | "shard" | "open" | "correct" | "wrong";
-export type MusicTheme = "menu" | "academy";
+export type MusicTheme = "menu" | "academy" | "forest";
 
 const NOTE = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
@@ -12,6 +12,8 @@ const THEMES: Record<MusicTheme, number[][]> = {
   menu: [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67]],
   // Fmaj7 – Em7 – Dm7 – Cmaj7 (calm, for exploring the academy)
   academy: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],
+  // Dm9 – Bbmaj7 – C6 – Am7 (green, airy, for the Data Forest)
+  forest: [[50, 57, 64, 65], [46, 53, 57, 62], [48, 55, 57, 64], [45, 52, 55, 60]],
 };
 
 class AudioEngine {

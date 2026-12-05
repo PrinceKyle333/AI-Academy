@@ -1,13 +1,15 @@
-import type { ByteMood, Interactable, InteractableId } from "@/types/game";
+import type { ByteMood, Interactable, InteractableId, RegionId } from "@/types/game";
 
 /** Typed event channel between React UI and Phaser scenes. */
 export interface BusEvents {
   "boot:progress": number;
-  "hub:ready": void;
-  "hub:near": Interactable | null;
-  "hub:interact": InteractableId;
-  "hub:shard": string;
-  "hub:pos": { x: number; y: number };
+  /** A region scene finished building and is playable. */
+  "world:ready": RegionId;
+  "world:near": Interactable | null;
+  "world:interact": InteractableId;
+  "world:pos": { region: RegionId; x: number; y: number };
+  /** React asks the running scene to fade out and switch to another region. */
+  "world:travel": RegionId;
   "ui:interact": void;
   "scene:event": string;
   "byte:mood": ByteMood;

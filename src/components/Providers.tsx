@@ -15,7 +15,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const muted = useSettingsStore((s) => s.muted);
 
   useEffect(() => audio.setVolumes(music, sfx, muted), [music, sfx, muted]);
-  useEffect(() => audio.setTheme(pathname.startsWith("/academy") ? "academy" : "menu"), [pathname]);
+  // In-game routes pick their theme per region (see AcademyScreen).
+  useEffect(() => {
+    if (!pathname.startsWith("/academy")) audio.setTheme("menu");
+  }, [pathname]);
 
   // Browsers only allow audio after a user gesture.
   useEffect(() => {

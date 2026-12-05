@@ -1,4 +1,5 @@
-import type { DialogueLine, InteractableId } from "@/types/game";
+import type { DialogueLine, InteractableId, RegionId } from "@/types/game";
+import { TRAP_IDS, sampleFlag } from "./missions";
 
 export interface DialogueResult {
   lines: DialogueLine[];
@@ -11,11 +12,14 @@ export interface DialogueResult {
 interface Ctx {
   name: string;
   flags: Record<string, boolean>;
+  region: RegionId;
 }
 
 const L = (speaker: DialogueLine["speaker"], text: string, extra: Partial<DialogueLine> = {}): DialogueLine => ({ speaker, text, ...extra });
 
-export function dialogueFor(id: InteractableId, { name, flags }: Ctx): DialogueResult | null {
+export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null {
+  if (ctx.region === "forest") return forestDialogue(id, ctx);
+  const { name, flags } = ctx;
   switch (id) {
     case "nova":
       if (!flags.met_nova) {
@@ -46,10 +50,29 @@ export function dialogueFor(id: InteractableId, { name, flags }: Ctx): DialogueR
           ],
         };
       }
+      if (flags.forest_restored && flags.nova_forest_report) {
+        return {
+          lines: [
+            L("nova", "The gate to the Neural Network Lab is still stabilizing. Circuit is already pacing in front of it, probably reorganizing my cables."),
+            L("nova", "Until it opens: replay your challenges for 3 stars, and keep an eye out for the shards you haven't found yet."),
+          ],
+        };
+      }
+      if (flags.forest_restored) {
+        return {
+          lines: [
+            L("nova", `${name}! The Data Forest is glowing again. ORION's signal jumped the moment the Great Data Tree woke up.`),
+            L("nova", "You learned the most important truth in machine learning: a model is built out of its data. Collect it carefully, label it honestly, keep it clean."),
+            L("nova", "Next comes training real models. The Neural Network Lab's gate is stabilizing as we speak. Circuit will meet you there when it opens."),
+          ],
+          setFlags: ["nova_forest_report"],
+          xp: flags.nova_forest_report ? 0 : 20,
+        };
+      }
       return {
         lines: [
           L("nova", `Well done, ${name}. You already understand more than most first-years: not every AI learns, but the ones that do are only as good as their data.`),
-          L("nova", "The World Gate is calibrating to the Data Forest — our first step toward restoring ORION. Rest up. Your real training starts soon."),
+          L("nova", "The World Gate is open to the Data Forest — our first step toward restoring ORION. A researcher named Echo is waiting for you there."),
         ],
       };
 
@@ -91,17 +114,27 @@ export function dialogueFor(id: InteractableId, { name, flags }: Ctx): DialogueR
         };
       }
       return {
-        lines: flags.quiz_done
-          ? [L("circuit", "Not bad, rookie. I'll be watching your scores."), L("byte", "He's smiling on the inside. 72% confidence.", { mood: "happy" })]
-          : [L("circuit", "The board's right there. What are you waiting for?")],
+        lines: flags.forest_restored
+          ? [L("circuit", "Data's done? Good. As soon as the lab gate opens, I'll show you where the real training happens.")]
+          : flags.quiz_done
+            ? [L("circuit", "Not bad, rookie. I'll be watching your scores."), L("byte", "He's smiling on the inside. 72% confidence.", { mood: "happy" })]
+            : [L("circuit", "The board's right there. What are you waiting for?")],
       };
 
     case "orion":
       return {
         lines: [
-          L("orion", "NEXUS CORE ▓▓░ SIGNAL INTEGRITY: 12% ░▓ KNOWLEDGE CLUSTERS: FRAGMENTED"),
-          L("orion", "...re-st0re... the n-netw0rk... t r a i n e r ..."),
-          L("byte", "Brrr. That gives my circuits the shivers. Professor Nova says each region holds a piece of ORION's lost knowledge.", { mood: "sad" }),
+          ...(flags.forest_restored
+            ? [
+                L("orion", "NEXUS CORE ▓▓▓░ SIGNAL INTEGRITY: 27% ░ KNOWLEDGE CLUSTER 'DATA' — RESTORED"),
+                L("orion", "...trainer... thank y0u... the forest r-remembers..."),
+                L("byte", "It's getting stronger! One region down. ORION sounds a little less spooky now.", { mood: "happy" }),
+              ]
+            : [
+                L("orion", "NEXUS CORE ▓▓░ SIGNAL INTEGRITY: 12% ░▓ KNOWLEDGE CLUSTERS: FRAGMENTED"),
+                L("orion", "...re-st0re... the n-netw0rk... t r a i n e r ..."),
+                L("byte", "Brrr. That gives my circuits the shivers. Professor Nova says each region holds a piece of ORION's lost knowledge.", { mood: "sad" }),
+              ]),
         ],
         setFlags: ["orion_seen"],
         xp: flags.orion_seen ? 0 : 5,
@@ -122,14 +155,118 @@ export function dialogueFor(id: InteractableId, { name, flags }: Ctx): DialogueR
             : [L("system", "WORLD GATE — sealed. New trainers must complete orientation.")],
         };
       }
+      return null; // opens the world map
+
+    default:
+      return null;
+  }
+}
+
+function forestDialogue(id: InteractableId, { name, flags }: Ctx): DialogueResult | null {
+  const samples = TRAP_IDS.filter((t) => flags[sampleFlag(t)]).length;
+  switch (id) {
+    case "echo":
+      if (!flags.met_echo) {
+        return {
+          lines: [
+            L("echo", "Oh — a trainer. Sorry, I don't get many visitors. I'm Echo. I study the forest's AI."),
+            L("echo", "This whole forest is watched by camera traps. Their photos teach the forest's AI which animals live here — so it knows when something's wrong."),
+            L("byte", "Ooh! Can it recognize sandwiches?", { mood: "excited" }),
+            L("echo", "...It recognizes birds, rabbits and squirrels. Or it did. When ORION fell, the cameras kept clicking, but nobody labeled the photos."),
+            L("echo", "An AI can't learn from a pile of photos alone. It needs labels — the right answer attached to each example. That's called a labeled dataset."),
+            L("echo", "Here's the plan. Collect the photos from six camera traps around the forest. Bring them to my labeling table. Then we'll feed the Great Data Tree."),
+            L("byte", `Field work! ${name}, I'll carry the photos. I have 4 gigabytes of pocket space!`, { mood: "happy" }),
+          ],
+          setFlags: ["met_echo"],
+          xp: 15,
+        };
+      }
+      if (flags.forest_restored) {
+        return {
+          lines: [
+            L("echo", "Listen... the cameras are humming again. The forest's AI is identifying animals faster than ever."),
+            L("echo", "Remember what we did: collect, label, clean, balance. Every great model starts exactly like that."),
+            L("byte", "I can now tell a rabbit from a bird with 94% confidence. Still working on badges.", { mood: "happy" }),
+          ],
+        };
+      }
+      if (samples < TRAP_IDS.length) {
+        return {
+          lines: [
+            L("echo", `You've got ${samples} of ${TRAP_IDS.length} samples. The camera traps blink green — a few are across the stream, so use the bridge.`),
+            L("echo", "More examples is better. A model that only ever saw three photos would be guessing."),
+          ],
+        };
+      }
+      if (!flags.label_done) return { lines: [L("echo", "All six cameras! Perfect. Take the photos to the labeling table, right beside my tent.")] };
       return {
         lines: [
-          L("byte", "The gate is syncing with the Data Forest... 47%... 48%... This could take a while.", { mood: "confused" }),
-          L("system", "The Data Forest region arrives in the next build of AI Academy."),
+          L("echo", "Labels done — nice work. But real datasets are messy. Before training, we have to clean it."),
+          L("echo", "Take it to the console at the Great Data Tree, north across the bridge. Look for anything that would teach the model the wrong lesson."),
         ],
       };
 
+    case "pixel":
+      if (!flags.forest_pixel) {
+        return {
+          lines: [
+            L("pixel", "You made it! Isn't this place GORGEOUS? I'm here checking camera angles for my computer vision project."),
+            L("pixel", "Pro tip for labeling: look for the shape, not the color. At night the cameras turn everything green!"),
+            L("pixel", "And if a photo is too blurry to be SURE? Don't guess. A wrong label is worse than no label."),
+            L("byte", "Noted! Never guess. Unless it's a sandwich.", { mood: "happy" }),
+          ],
+          setFlags: ["forest_pixel"],
+          xp: 10,
+        };
+      }
+      return {
+        lines: flags.forest_restored
+          ? [L("pixel", "The tree is glowing! Data is basically sunlight for AI. Okay, that's a bit dramatic. But TRUE.")]
+          : [L("pixel", "Variety matters: near, far, day, night, half out of frame. The more ways a model sees something, the better it recognizes it.")],
+      };
+
+    case "tent":
+      return {
+        lines: [
+          L("system", "Echo's tent is packed with notebooks, spare camera batteries and a very old thermos."),
+          L("byte", "A notebook labeled 'Rabbits: 6'. 'Birds: 46'. Hmm... that seems lopsided.", { mood: "confused" }),
+        ],
+      };
+
+    case "station":
+      if (!flags.met_echo) return { lines: [L("byte", "A table covered in empty photo trays. Whoever runs this camp might know what it's for.", { mood: "confused" })] };
+      if (samples < TRAP_IDS.length) {
+        return { lines: [L("byte", `We only have ${samples} of ${TRAP_IDS.length} samples. Let's check the rest of the camera traps first!`, { mood: "idle" })] };
+      }
+      return null; // opens the labeling game
+
+    case "tree":
+      if (flags.clean_done) {
+        return {
+          lines: [
+            L("system", "The Great Data Tree hums softly. Light flows through its circuit-veins."),
+            L("byte", "I can feel it... one piece of ORION's knowledge, back where it belongs.", { mood: "happy" }),
+          ],
+        };
+      }
+      if (!flags.label_done) {
+        return {
+          lines: flags.met_echo
+            ? [L("byte", "The console says: 'AWAITING LABELED DATASET'. We need to collect and label the samples first.", { mood: "idle" })]
+            : [L("system", "An enormous tree with glowing circuit-veins. Its upload console is dark.")],
+        };
+      }
+      return null; // opens the cleaning game
+
+    case "fgate":
+      return null; // opens the world map
+
     default:
+      if (id.startsWith("trap-")) {
+        if (!flags.met_echo) return { lines: [L("byte", "A camera trap! It's blinking like it has something to show us. Maybe someone at the camp knows about these.", { mood: "confused" })] };
+        if (flags[sampleFlag(id)]) return { lines: [L("byte", "We already collected this camera's photos.", { mood: "idle" })] };
+        return null; // collected directly
+      }
       return null;
   }
 }

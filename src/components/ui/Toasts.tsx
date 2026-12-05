@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Award, ChevronsUp, Gem, Info, Shirt, Sparkles, Star } from "lucide-react";
+import { Award, Camera, ChevronsUp, Gem, Info, Shirt, Sparkles, Star } from "lucide-react";
 import { useEffect } from "react";
 import { useUiStore } from "@/store/uiStore";
 import type { Toast, ToastKind } from "@/types/game";
@@ -14,6 +14,7 @@ const STYLE: Record<ToastKind, { icon: React.ElementType; color: string; label: 
   cosmetic: { icon: Shirt, color: "#ff6fb5", label: "Wardrobe" },
   shard: { icon: Gem, color: "#5dffb0", label: "Collectible" },
   info: { icon: Info, color: "#8f9bd0", label: "Notice" },
+  sample: { icon: Camera, color: "#9be564", label: "Data Sample" },
 };
 
 function ToastItem({ t }: { t: Toast }) {

@@ -26,26 +26,41 @@ Controls: **WASD / arrow keys** to move, **click or tap** to walk, **E** (or tap
 - **Audio**: all procedural (WebAudio). There are no audio files.
 - Progress auto-saves to `localStorage`.
 
+## What's in Phase 2
+
+- **World map**: opens from the World Gate (or the HUD map button once orientation is done). It shows the region network, what each region teaches, your mission stars and shards there, and fast travel between unlocked regions. Later regions appear locked until the one before them is restored.
+- **Region pipeline**: every explorable area extends one shared `ExploreScene` (movement, BYTE, interactables, quest markers, shards, camera, React bridge). A new region is a layout file, a scene subclass and an entry in `data/regions.ts`.
+- **Data Forest**: a new region with a stream and bridge, Echo's field camp, the Great Data Tree, six camera traps, wandering rabbits and squirrels, fireflies, its own music and 3 more hidden shards.
+- **Mission "Seeds of Data"**: meet Echo, collect samples from 6 camera traps, label them, then clean the dataset. The Great Data Tree lights up when you finish, and ORION's signal strengthens back at the academy.
+- **New mini-games**:
+  - *Label the Samples*: label camera-trap photos as bird, rabbit or squirrel, including night-vision, tiny and half-in-frame shots. Blurry and empty photos go to "Unclear".
+  - *Data Detective*: find the mislabeled, duplicate and corrupted files in a dataset. Then read a class-balance chart, work out why the model ignores rabbits, and fix it.
+- **Progression**: 6 new achievements, per-region shard tracking, and a mission list in the trainer profile.
+- **Saves**: the save format is now v2 (current region plus a position per region). v1 saves are migrated automatically.
+
 ## Architecture
 
 ```
-app/                      Routes: / (menu), /create, /wardrobe, /academy
+app/                      Routes: / (menu), /create, /wardrobe, /academy (the game, every region)
 src/
   components/
     ui/                   Design system: Button, Panel, Modal, Controls, Toasts, Logo
     characters/           Avatar / BYTE renderers (React)
     screens/              MainMenu, CharacterCreator, AcademyScreen, Settings, Loading
-    hud/                  HUD, DialogueBox, MissionBoard, OrientationChallenge, Profile, Intro
+    hud/                  HUD, DialogueBox, MissionBoard, WorldMap, Profile, Intro,
+                          mini-games (Orientation, Labeling, Cleaning) + ChallengeKit, Snapshot
   game/                   Phaser only
     PhaserGame.tsx        Mounts the game (loaded client-side via next/dynamic)
     bus.ts                Typed React <-> Phaser event bus
-    scenes/               BootScene (texture generation), HubScene (world + gameplay loop)
-    world/                Layout data + procedural props (baked to textures once)
+    scenes/               BootScene (textures), ExploreScene (shared gameplay loop),
+                          HubScene, ForestScene (one per region)
+    world/                Per-region layouts + procedural props (baked to textures once)
     textures.ts           SVG -> Phaser texture rasterization
   lib/svg/                Character art as SVG builders, shared by React and Phaser
   lib/audio.ts            Procedural music + SFX engine
   store/                  Zustand: gameStore (persisted progress), settingsStore, uiStore
-  data/                   Missions, dialogue, cosmetics, achievements, progression curves
+  data/                   Regions, missions + challenges, dialogue, forest content,
+                          cosmetics, achievements, progression curves
 ```
 
 Design decisions:
@@ -56,6 +71,8 @@ Design decisions:
 
 ## Roadmap
 
-- **Phase 2**: world map and the region pipeline (Data Forest first), more mini-games.
+- ~~**Phase 2**: world map and the region pipeline (Data Forest first), more mini-games.~~ Done.
 - **Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.
 - **Phase 4**: daily missions, more cosmetics and collectibles, polish.
+- **Phase 5**: Classification City and Prediction Valley.
+- **Phase 6**: the ORION finale, ending and post-game.

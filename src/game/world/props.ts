@@ -218,13 +218,19 @@ export function makeOrionHologram(scene: Phaser.Scene, x: number, y: number, ani
     arcs(g, 36, Array.from({ length: 6 }, (_, i) => [i * 60, i * 60 + 38] as [number, number]));
   }, x, ey).setDepth(y + 2);
   const core = baked(scene, "orion-core", [-24, -24, 48, 48], (g) => {
-    g.fillStyle(0xff5e7a, 0.35).fillCircle(0, 0, 22);
-    g.fillStyle(0xff5e7a, 1).fillCircle(0, 0, 11);
+    g.fillStyle(0xffffff, 0.35).fillCircle(0, 0, 22);
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 11);
     g.fillStyle(0xffffff, 0.9).fillCircle(-3, -3, 3.5);
-  }, x, ey).setDepth(y + 3);
+  }, x, ey).setDepth(y + 3).setTint(0xff5e7a);
+  // Once ORION is rebooted, the broken outer ring is replaced by a whole one.
+  const whole = baked(scene, "orion-whole", [-70, -70, 140, 140], (g) => {
+    g.lineStyle(4, 0x5dffb0, 0.9).strokeCircle(0, 0, 54);
+    g.lineStyle(2, 0x5ef2ff, 0.7).strokeCircle(0, 0, 64);
+  }, x, ey).setDepth(y + 2).setVisible(false);
+  let restored = false;
 
   if (animate) {
-    const parts = [outer, inner, core];
+    const parts = [outer, inner, core, whole];
     scene.tweens.add({ targets: outer, angle: 360, duration: 16000, repeat: -1 });
     scene.tweens.add({ targets: inner, angle: -360, duration: 9000, repeat: -1 });
     scene.tweens.add({ targets: parts, y: ey - 10, duration: 2200, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -232,6 +238,7 @@ export function makeOrionHologram(scene: Phaser.Scene, x: number, y: number, ani
     // Malfunction glitch: occasional flicker + jitter
     const glitch = () => {
       if (!scene.sys.isActive()) return;
+      if (restored) return void scene.time.delayedCall(3000, glitch);
       const dx = Phaser.Math.Between(-8, 8);
       [...parts, beam].forEach((o) => o.setAlpha(0.25).setX(x + dx));
       scene.time.delayedCall(90, () => [...parts, beam].forEach((o) => o.setAlpha(1).setX(x)));
@@ -239,6 +246,17 @@ export function makeOrionHologram(scene: Phaser.Scene, x: number, y: number, ani
     };
     scene.time.delayedCall(2000, glitch);
   }
+  if (animate) scene.tweens.add({ targets: whole, angle: 360, duration: 20000, repeat: -1 });
+  return {
+    coreY: ey,
+    setRestored(on: boolean) {
+      restored = on;
+      outer.setVisible(!on);
+      whole.setVisible(on);
+      core.setTint(on ? 0x5dffb0 : 0xff5e7a);
+      beam.setTint(on ? 0x5dffb0 : 0xffffff);
+    },
+  };
 }
 
 export function makeMissionBoard(scene: Phaser.Scene, x: number, y: number, animate: boolean) {

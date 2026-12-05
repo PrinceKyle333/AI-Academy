@@ -8,7 +8,10 @@ const TIPS = [
   "Training data is like practice questions. Testing data is the real exam.",
   "Machine learning is a kind of AI that learns patterns from examples.",
   "Every image is just a grid of numbers to a computer.",
-  "Hidden data shards are scattered around the academy. Keep your eyes open!",
+  "Hidden data shards are scattered across every region. Keep your eyes open!",
+  "A label is the right answer attached to an example. No labels, no learning!",
+  "Too blurry to tell? Don't guess. A wrong label teaches the model a mistake.",
+  "A balanced dataset has plenty of examples of every class.",
 ];
 
 export function LoadingScreen({ label = "Loading", progress }: { label?: string; progress?: number }) {

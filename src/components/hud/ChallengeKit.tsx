@@ -11,6 +11,7 @@ import type { ByteMood } from "@/types/game";
 /** Full-screen frame shared by the mini-games: title, live stats, progress bar and a Leave button. */
 const THEMES = {
   forest: { bg: "bg-[radial-gradient(ellipse_at_50%_30%,#14402f_0%,#0a1f2c_50%,#05071a_100%)]", eyebrow: "!text-leaf/80", bar: "from-leaf to-holo" },
+  lab: { bg: "bg-[radial-gradient(ellipse_at_50%_25%,#2a1d5e_0%,#110f33_50%,#05071a_100%)]", eyebrow: "!text-nebula", bar: "from-nebula to-holo" },
 };
 
 export function ChallengeFrame({

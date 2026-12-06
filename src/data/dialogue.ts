@@ -19,6 +19,7 @@ const L = (speaker: DialogueLine["speaker"], text: string, extra: Partial<Dialog
 
 export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null {
   if (ctx.region === "forest") return forestDialogue(id, ctx);
+  if (ctx.region === "lab") return labDialogue(id, ctx);
   const { name, flags } = ctx;
   switch (id) {
     case "nova":
@@ -50,11 +51,30 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           ],
         };
       }
+      if (flags.lab_restored && flags.nova_lab_report) {
+        return {
+          lines: [
+            L("nova", "The gates to the next regions are still stabilizing. I'll call you the moment one opens."),
+            L("nova", "Until then: replay your challenges for 3 stars, and keep an eye out for the shards you haven't found yet."),
+          ],
+        };
+      }
+      if (flags.lab_restored) {
+        return {
+          lines: [
+            L("nova", `The Neural Network Lab is humming again, ${name}. ORION's signal has never been this strong since the fall.`),
+            L("nova", "You've trained models that see, predict and think. That's what real AI engineers do every day."),
+            L("nova", "The next regions are still dark, but ORION's signal is getting stronger every day. Their gates will stabilize soon."),
+          ],
+          setFlags: ["nova_lab_report"],
+          xp: 25,
+        };
+      }
       if (flags.forest_restored && flags.nova_forest_report) {
         return {
           lines: [
-            L("nova", "The gate to the Neural Network Lab is still stabilizing. Circuit is already pacing in front of it, probably reorganizing my cables."),
-            L("nova", "Until it opens: replay your challenges for 3 stars, and keep an eye out for the shards you haven't found yet."),
+            L("nova", "The Neural Network Lab is reachable through the World Gate now. Circuit is already down there, probably reorganizing my cables."),
+            L("nova", "That's where you'll train real neural networks. Go on!"),
           ],
         };
       }
@@ -63,7 +83,7 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           lines: [
             L("nova", `${name}! The Data Forest is glowing again. ORION's signal jumped the moment the Great Data Tree woke up.`),
             L("nova", "You learned the most important truth in machine learning: a model is built out of its data. Collect it carefully, label it honestly, keep it clean."),
-            L("nova", "Next comes training real models. The Neural Network Lab's gate is stabilizing as we speak. Circuit will meet you there when it opens."),
+            L("nova", "Now that you have good data, it's time to train real models. The World Gate can reach the Neural Network Lab — Circuit will meet you there."),
           ],
           setFlags: ["nova_forest_report"],
           xp: flags.nova_forest_report ? 0 : 20,
@@ -114,17 +134,25 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
         };
       }
       return {
-        lines: flags.forest_restored
-          ? [L("circuit", "Data's done? Good. As soon as the lab gate opens, I'll show you where the real training happens.")]
-          : flags.quiz_done
-            ? [L("circuit", "Not bad, rookie. I'll be watching your scores."), L("byte", "He's smiling on the inside. 72% confidence.", { mood: "happy" })]
-            : [L("circuit", "The board's right there. What are you waiting for?")],
+        lines: flags.lab_restored
+          ? [L("circuit", "Three working models, rookie. Okay. You're officially competition."), L("byte", "He said 'competition'! That's practically a hug.", { mood: "excited" })]
+          : flags.forest_restored
+            ? [L("circuit", "Data's done? Good. Meet me in the Neural Network Lab. That's where the real training happens.")]
+            : flags.quiz_done
+              ? [L("circuit", "Not bad, rookie. I'll be watching your scores."), L("byte", "He's smiling on the inside. 72% confidence.", { mood: "happy" })]
+              : [L("circuit", "The board's right there. What are you waiting for?")],
       };
 
     case "orion":
       return {
         lines: [
-          ...(flags.forest_restored
+          ...(flags.lab_restored
+            ? [
+                L("orion", "NEXUS CORE ▓▓▓▓▓░ SIGNAL INTEGRITY: 46% ░ CLUSTERS 'DATA', 'NEURONS' — RESTORED"),
+                L("orion", "...I can... learn again... thank you, trainer..."),
+                L("byte", "ORION said a whole sentence! Almost half of ORION is back!", { mood: "excited" }),
+              ]
+            : flags.forest_restored
             ? [
                 L("orion", "NEXUS CORE ▓▓▓░ SIGNAL INTEGRITY: 27% ░ KNOWLEDGE CLUSTER 'DATA' — RESTORED"),
                 L("orion", "...trainer... thank y0u... the forest r-remembers..."),
@@ -267,6 +295,76 @@ function forestDialogue(id: InteractableId, { name, flags }: Ctx): DialogueResul
         if (flags[sampleFlag(id)]) return { lines: [L("byte", "We already collected this camera's photos.", { mood: "idle" })] };
         return null; // collected directly
       }
+      return null;
+  }
+}
+
+function labDialogue(id: InteractableId, { name, flags }: Ctx): DialogueResult | null {
+  const done = ["vision_done", "regress_done", "forge_done"].filter((f) => flags[f]).length;
+  switch (id) {
+    case "circuit":
+      if (!flags.lab_circuit) {
+        return {
+          lines: [
+            L("circuit", "Took you long enough. Welcome to the Neural Network Lab. My favorite place in NEXUS."),
+            L("circuit", "When ORION fell, the Neural Core went dark. Every station down here trains a different kind of model, and every model you train sends power back into the core."),
+            L("circuit", "West wing: the Vision Bench. Teach a network to recognize shapes from pixels."),
+            L("circuit", "East wing: the Prediction Console. Train a model to predict numbers. Careful with the learning rate."),
+            L("circuit", "North: the Network Forge. Design your own network, layer by layer."),
+            L("byte", "Real neural networks? Like... my cousins?", { mood: "excited" }),
+            L("circuit", "Exactly like your cousins, BYTE. Except these ones actually learn. ...Kidding. Mostly. Go."),
+          ],
+          setFlags: ["lab_circuit"],
+          xp: 15,
+        };
+      }
+      if (flags.lab_restored) {
+        return {
+          lines: [
+            L("circuit", "Listen to that core hum. You did that."),
+            L("circuit", "Come back anytime and try for better scores. A real engineer never stops tuning."),
+          ],
+        };
+      }
+      if (done === 3) {
+        return {
+          lines: [
+            L("circuit", "All three stations are green. Stand back. I'm bringing the Neural Core online.", { event: "core_online" }),
+            L("system", "NEURAL CORE — POWER 100% · LINK TO ORION RE-ESTABLISHED"),
+            L("byte", "I can feel ORION thinking! Little sparks everywhere!", { mood: "excited" }),
+            L("circuit", `...Fine. I'll say it. That was impressive, ${name}. You trained a vision model, a regression model and a network you designed yourself.`),
+            L("circuit", "Go tell the Professor. And don't let it go to your head, rookie."),
+          ],
+          setFlags: ["lab_restored"],
+          achievements: ["lab_restored"],
+          xp: 40,
+        };
+      }
+      return {
+        lines: [
+          L("circuit", `${done} of 3 stations done. ${!flags.vision_done ? "Vision Bench is in the west wing. " : ""}${!flags.regress_done ? "Prediction Console is east. " : ""}${!flags.forge_done ? "Network Forge is north, behind the core." : ""}`.trim()),
+          L("circuit", "Remember: low loss is good, but the real test is data the model has never seen."),
+        ],
+      };
+
+    case "core":
+      return {
+        lines: [
+          L("system", `NEURAL CORE — POWER ${Math.round((done / 3) * 100)}%`),
+          L("byte", done === 3 ? "It's glowing like crazy! Every neuron is firing." : "Each station we finish lights up more of these neurons. Let's power it up!", { mood: done === 3 ? "excited" : "idle" }),
+        ],
+      };
+
+    case "vision":
+    case "regress":
+    case "forge":
+      if (!flags.lab_circuit) return { lines: [L("byte", "A training station! But it's locked. Circuit is waiting by the core. Let's ask him how it works.", { mood: "idle" })] };
+      return null; // opens the lab
+
+    case "lgate":
+      return null; // opens the world map
+
+    default:
       return null;
   }
 }

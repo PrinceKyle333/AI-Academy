@@ -169,7 +169,11 @@ export class HubScene extends ExploreScene {
 
   protected refreshWorldState(f: Record<string, boolean>) {
     // Nova only ever gives the newest report (same order as her dialogue), so only that one counts.
-    const novaHasNews = !f.met_nova || (!!f.forest_restored && !f.nova_forest_report);
+    const novaHasNews = !f.met_nova
+      ? true
+      : f.lab_restored
+        ? !f.nova_lab_report
+        : !!f.forest_restored && !f.nova_forest_report;
     this.showMarker("nova", novaHasNews);
     this.showMarker("pixel", !!f.met_nova && !f.met_pixel);
     this.showMarker("circuit", !!f.met_nova && !f.met_circuit);

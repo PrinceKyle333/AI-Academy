@@ -39,6 +39,9 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
   orientation: { id: "orientation", title: "Rules or Learning?", baseXp: 100, xpPerStar: 25, maxScore: 7 },
   "df-label": { id: "df-label", title: "Label the Samples", baseXp: 120, xpPerStar: 30, maxScore: 12 },
   "df-clean": { id: "df-clean", title: "Data Detective", baseXp: 150, xpPerStar: 35, maxScore: 5 },
+  "lab-vision": { id: "lab-vision", title: "Vision Bench", baseXp: 160, xpPerStar: 40, maxScore: 100 },
+  "lab-regress": { id: "lab-regress", title: "Prediction Console", baseXp: 160, xpPerStar: 40, maxScore: 3 },
+  "lab-forge": { id: "lab-forge", title: "Network Forge", baseXp: 180, xpPerStar: 45, maxScore: 3 },
 };
 
 export const ORIENTATION: MissionDef & ChallengeDef = {
@@ -99,7 +102,35 @@ export const SEEDS_OF_DATA: MissionDef = {
   },
 };
 
-export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA];
+export const SPARK_THE_NEURONS: MissionDef = {
+  id: "nn-1",
+  title: "Spark the Neurons",
+  region: "lab",
+  location: "Neural Network Lab",
+  type: "Real Model Training (TensorFlow.js)",
+  story:
+    "Deep under the academy, the Neural Network Lab went dark when ORION fell. Circuit has a plan to restart it: train three real models — one that sees, one that predicts, and one you design yourself. Every model you train sends a spark into the lab's great Neural Core.",
+  objectives: [
+    { id: "circuit", label: "Find Circuit in the lab atrium", hint: "Circuit is waiting just north of the World Gate, next to the Neural Core.", flags: ["lab_circuit"] },
+    { id: "vision", label: "Train an image classifier at the Vision Bench", hint: "The Vision Bench is in the west wing — look for the pink screen full of pixels.", flags: ["vision_done"] },
+    { id: "regress", label: "Train a prediction model at the Prediction Console", hint: "The Prediction Console is in the east wing, under the golden chart screen.", flags: ["regress_done"] },
+    { id: "forge", label: "Design a neural network at the Network Forge", hint: "The Network Forge is at the far north end of the lab, behind the Neural Core.", flags: ["forge_done"] },
+  ],
+  challenges: ["lab-vision", "lab-regress", "lab-forge"],
+  doneFlag: "lab_restored",
+  learning: {
+    concept: "Training neural networks",
+    points: [
+      "A model learns by looking at examples over and over. Each full pass through the data is an epoch.",
+      "Loss measures how wrong the model is. Training is the process of pushing the loss down.",
+      "Validation data is a practice exam the model never trains on. It shows whether the model really learned.",
+      "The learning rate is the size of each correction step. Too small is slow; too big and training explodes.",
+      "Neurons are stacked in layers. Hidden layers let a network learn curvy, complicated patterns.",
+    ],
+  },
+};
+
+export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA, SPARK_THE_NEURONS];
 export const missionById = (id: string) => MISSIONS.find((m) => m.id === id);
 
 /** A mission is available once its region (and its own unlock flag, if any) is open. */

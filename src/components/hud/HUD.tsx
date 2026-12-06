@@ -110,8 +110,8 @@ function ByteHint() {
       ? `Our next mission is in the ${REGIONS[mission.region].name}. Open the map or use the World Gate to travel there.`
       : left > 0
         ? `There ${left === 1 ? "is" : "are"} still ${left} data shard${left === 1 ? "" : "s"} hidden in the ${r.name}. Try the far corners!`
-        : flags.forest_restored
-          ? "While the lab gate stabilizes, let's replay our challenges and go for 3 stars everywhere."
+        : flags.lab_restored
+          ? "While the next gates stabilize, let's replay our challenges and go for 3 stars everywhere."
           : "Everything's done here! Let's check the World Gate.";
 
   // Pop the hint up briefly whenever the objective changes

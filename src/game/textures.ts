@@ -82,6 +82,14 @@ export function makeProceduralTextures(scene: Phaser.Scene) {
   g.fillStyle(0x2a5a3e, 0.9).fillCircle(48, 8, 1.4).fillCircle(20, 54, 1.2).fillCircle(6, 26, 1);
   g.generateTexture("moss", 64, 64);
 
+  // Lab floor tile
+  g.clear();
+  g.fillStyle(0x12153a, 1).fillRect(0, 0, 64, 64);
+  g.lineStyle(1, 0x1c2152, 1).strokeRect(0.5, 0.5, 63, 63);
+  g.lineStyle(1, 0x181d4a, 1).lineBetween(32, 0, 32, 64).lineBetween(0, 32, 64, 32);
+  g.fillStyle(0x2c3a80, 1).fillCircle(32, 32, 1.6);
+  g.generateTexture("labfloor", 64, 64);
+
   // Invisible physics body
   g.clear();
   g.fillStyle(0xffffff, 0).fillRect(0, 0, 4, 4);

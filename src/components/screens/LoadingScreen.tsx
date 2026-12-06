@@ -12,6 +12,9 @@ const TIPS = [
   "A label is the right answer attached to an example. No labels, no learning!",
   "Too blurry to tell? Don't guess. A wrong label teaches the model a mistake.",
   "A balanced dataset has plenty of examples of every class.",
+  "An epoch is one full pass through the training data.",
+  "Learning rate too high? Your loss will explode. Too low? Training takes forever.",
+  "Hidden layers let neural networks learn curvy patterns.",
 ];
 
 export function LoadingScreen({ label = "Loading", progress }: { label?: string; progress?: number }) {

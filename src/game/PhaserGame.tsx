@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { BootScene } from "./scenes/BootScene";
 import { HubScene } from "./scenes/HubScene";
 import { ForestScene } from "./scenes/ForestScene";
+import { LabScene } from "./scenes/LabScene";
 import type { Appearance } from "@/types/game";
 
 /** Mounts the Phaser game. Loaded with next/dynamic (ssr: false) so Phaser never runs on the server. */
@@ -23,7 +24,7 @@ export default function PhaserGame({ appearance }: { appearance: Appearance }) {
       fps: { target: 60 },
       input: { activePointers: 2 },
       banner: false,
-      scene: [BootScene, HubScene, ForestScene],
+      scene: [BootScene, HubScene, ForestScene, LabScene],
       callbacks: {
         preBoot: (g) => g.registry.set("appearance", appearance),
       },

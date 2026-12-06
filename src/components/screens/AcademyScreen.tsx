@@ -13,11 +13,15 @@ import { OrientationChallenge } from "@/components/hud/OrientationChallenge";
 import { LabelingChallenge } from "@/components/hud/LabelingChallenge";
 import { CleaningChallenge } from "@/components/hud/CleaningChallenge";
 import { WorldMap } from "@/components/hud/WorldMap";
+import { VisionBench } from "@/components/labs/VisionBench";
+import { PredictionConsole } from "@/components/labs/PredictionConsole";
+import { NetworkForge } from "@/components/labs/NetworkForge";
 import { IntroCutscene } from "@/components/hud/IntroCutscene";
 import { ProfileModal } from "@/components/hud/ProfileModal";
 import { bus, bridge } from "@/game/bus";
 import { ARRIVAL, DORM } from "@/game/world/hubLayout";
 import { F_SPAWN } from "@/game/world/forestLayout";
+import { L_SPAWN } from "@/game/world/labLayout";
 import { dialogueFor } from "@/data/dialogue";
 import { CHALLENGES, TRAP_IDS, sampleFlag } from "@/data/missions";
 import { REGIONS, isRegionOpen } from "@/data/regions";
@@ -29,9 +33,20 @@ import type { DialogueLine, Interactable, InteractableId, RegionId } from "@/typ
 
 const PhaserGame = dynamic(() => import("@/game/PhaserGame"), { ssr: false });
 
-const ARRIVALS: Partial<Record<RegionId, { x: number; y: number }>> = { hub: ARRIVAL, forest: F_SPAWN };
+const ARRIVALS: Partial<Record<RegionId, { x: number; y: number }>> = { hub: ARRIVAL, forest: F_SPAWN, lab: L_SPAWN };
 
-type ChallengeId = "orientation" | "df-label" | "df-clean";
+type ChallengeId =
+  | "orientation" | "df-label" | "df-clean"
+  | "lab-vision" | "lab-regress" | "lab-forge";
+
+const LAB_STATIONS: Record<string, ChallengeId> = { vision: "lab-vision", regress: "lab-regress", forge: "lab-forge" };
+
+/** Field challenges that each power one third of a region's landmark. */
+const FIELD: Partial<Record<ChallengeId, { flag: string; ach: string; group: string[]; speaker: "circuit"; praise: string; landmark: string; boss: string }>> = {
+  "lab-vision": { flag: "vision_done", ach: "sharp_eyes", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "A network that turns pixels into shapes. That's computer vision, rookie.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
+  "lab-regress": { flag: "regress_done", ach: "gradient_surfer", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "Your model can predict numbers it has never seen. Prediction Valley's farmers would love you.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
+  "lab-forge": { flag: "forge_done", ach: "deep_thinker", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "You designed a network yourself. Hidden layers, activations, the works.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
+};
 
 interface ActiveDialogue {
   lines: DialogueLine[];
@@ -111,6 +126,13 @@ export function AcademyScreen() {
           L("byte", "Professor Nova said a researcher named Echo is camped somewhere near here. Let's find her!", { mood: "happy" }),
         ]);
       }
+      if (r === "lab" && !s.flags.visited_lab) {
+        s.setFlags(["visited_lab"]);
+        say([
+          L("byte", "The Neural Network Lab! Look at all those servers... it smells like warm electronics. I love it.", { mood: "excited" }),
+          L("byte", "That dark hologram in the middle must be the Neural Core. Circuit's right next to it!", { mood: "happy" }),
+        ]);
+      }
     },
     [say],
   );
@@ -155,6 +177,10 @@ export function AcademyScreen() {
         if (id === "station" && f.met_echo && TRAP_IDS.every((t) => f[sampleFlag(t)])) return setChallenge("df-label");
         if (id === "tree" && f.label_done) return setChallenge("df-clean");
         if (id.startsWith("trap-") && f.met_echo && !f[sampleFlag(id)]) return collectSample(id);
+      }
+      if (r === "lab") {
+        if (id === "lgate") return setMapOpen(true);
+        if (LAB_STATIONS[id] && f.lab_circuit) return setChallenge(LAB_STATIONS[id]);
       }
 
       const result = dialogueFor(id, { name: store.appearance.name, flags: f, region: r });
@@ -242,6 +268,23 @@ export function AcademyScreen() {
       }
     }
 
+    const field = FIELD[id];
+    if (field) {
+      const firstTime = !s.flags[field.flag];
+      s.setFlags([field.flag]);
+      if (stars === 3) s.unlockAchievement(field.ach);
+      if (firstTime) {
+        const f = useGameStore.getState().flags;
+        const left = field.group.filter((x) => !f[x]).length;
+        say([
+          L(field.speaker, field.praise),
+          left > 0
+            ? L("byte", `${field.landmark} just got brighter! ${left} to go.`, { mood: "excited" })
+            : L(field.speaker, field.boss),
+        ]);
+      }
+    }
+
   };
 
   const regionName = REGIONS[region].name;
@@ -298,6 +341,9 @@ export function AcademyScreen() {
         {challenge === "orientation" && <OrientationChallenge key="orientation" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("orientation", st, sc)} />}
         {challenge === "df-label" && <LabelingChallenge key="df-label" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("df-label", st, sc)} />}
         {challenge === "df-clean" && <CleaningChallenge key="df-clean" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("df-clean", st, sc)} />}
+        {challenge === "lab-vision" && <VisionBench key="lab-vision" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-vision", st, sc)} />}
+        {challenge === "lab-regress" && <PredictionConsole key="lab-regress" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-regress", st, sc)} />}
+        {challenge === "lab-forge" && <NetworkForge key="lab-forge" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-forge", st, sc)} />}
       </AnimatePresence>
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} onProgressReset={() => router.push("/")} />

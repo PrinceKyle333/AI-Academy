@@ -38,6 +38,15 @@ Controls: **WASD / arrow keys** to move, **click or tap** to walk, **E** (or tap
 - **Progression**: 6 new achievements, per-region shard tracking, and a mission list in the trainer profile.
 - **Saves**: the save format is now v2 (current region plus a position per region). v1 saves are migrated automatically.
 
+## What's in Phase 3
+
+- **Neural Network Lab**: a new region (opens after the Data Forest is restored) with server racks, three training stations wired to a Neural Core, its own music and 3 hidden shards.
+- **Mission "Spark the Neurons"**: find Circuit, then power each station by training a real model. All training runs in the browser with TensorFlow.js (WebGL, with a CPU fallback), loaded only when a lab opens.
+  - *Vision Bench*: draw circles, squares and triangles (or generate them), then train a small CNN. Live loss and validation-accuracy charts update each epoch, and a test pad shows the model's confidence as you draw. Drawings are centered and resized first (MNIST-style), and training adds flipped/shifted copies (data augmentation) with dropout, so the model learns shapes rather than where they were drawn.
+  - *Prediction Console*: fit a line by hand with sliders, then let gradient descent do it. Pick a learning rate that is too small, just right or too big, and watch the loss settle or explode.
+  - *Network Forge*: stack hidden layers, choose neurons and activations, and watch the decision boundary bend to solve two clusters, a checkerboard (XOR) and a bullseye.
+- When all three stations are powered, the Neural Core comes online and ORION gets stronger.
+
 ## Architecture
 
 ```
@@ -48,16 +57,19 @@ src/
     characters/           Avatar / BYTE renderers (React)
     screens/              MainMenu, CharacterCreator, AcademyScreen, Settings, Loading
     hud/                  HUD, DialogueBox, MissionBoard, WorldMap, Profile, Intro,
-                          mini-games (Orientation, Labeling, Cleaning) + ChallengeKit, Snapshot
+                          mini-games (Orientation, Labeling, Cleaning) + ChallengeKit, Snapshot,
+                          MetricChart
+    labs/                 TensorFlow.js labs: VisionBench, PredictionConsole, NetworkForge
   game/                   Phaser only
     PhaserGame.tsx        Mounts the game (loaded client-side via next/dynamic)
     bus.ts                Typed React <-> Phaser event bus
     scenes/               BootScene (textures), ExploreScene (shared gameplay loop),
-                          HubScene, ForestScene (one per region)
+                          HubScene, ForestScene, LabScene (one per region)
     world/                Per-region layouts + procedural props (baked to textures once)
     textures.ts           SVG -> Phaser texture rasterization
   lib/svg/                Character art as SVG builders, shared by React and Phaser
   lib/audio.ts            Procedural music + SFX engine
+  lib/tf.ts               Lazy TensorFlow.js loader + seeded random helpers
   store/                  Zustand: gameStore (persisted progress), settingsStore, uiStore
   data/                   Regions, missions + challenges, dialogue, forest content,
                           cosmetics, achievements, progression curves
@@ -72,7 +84,7 @@ Design decisions:
 ## Roadmap
 
 - ~~**Phase 2**: world map and the region pipeline (Data Forest first), more mini-games.~~ Done.
-- **Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.
+- ~~**Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.~~ Done.
 - **Phase 4**: daily missions, more cosmetics and collectibles, polish.
 - **Phase 5**: Classification City and Prediction Valley.
 - **Phase 6**: the ORION finale, ending and post-game.

@@ -192,6 +192,7 @@ export function PredictionConsole({ onExit, onFinish }: { onExit: () => void; on
     if (!alive.current) return;
     setTraining(false);
     const st = useGameStore.getState();
+    st.bumpStat("trainings");
     st.unlockAchievement("first_model");
     if (blew) {
       setExploded(true);

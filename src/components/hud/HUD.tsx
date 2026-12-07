@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Circle, Home, Map as MapIcon, Settings, Target, User } from "lucide-react";
+import { BookOpen, CalendarCheck, CheckCircle2, Circle, Home, Map as MapIcon, Settings, Target, User } from "lucide-react";
+import { dailyById } from "@/data/daily";
 import { useEffect, useState } from "react";
 import { Avatar, ByteImage } from "@/components/characters/Avatar";
 import { activeMission, currentObjective, missionComplete, objectiveDone } from "@/data/missions";
@@ -12,7 +13,7 @@ import { bus } from "@/game/bus";
 import { useGameStore } from "@/store/gameStore";
 import type { Interactable } from "@/types/game";
 
-function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function IconButton({ label, onClick, children, badge }: { label: string; onClick: () => void; children: React.ReactNode; badge?: boolean }) {
   return (
     <button
       aria-label={label}
@@ -21,9 +22,10 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
         audio.play("click");
         onClick();
       }}
-      className="chamfer-sm pointer-events-auto grid h-9 w-9 place-items-center sm:h-11 sm:w-11 bg-night-900/85 text-muted transition hover:bg-night-700 hover:text-holo"
+      className="chamfer-sm pointer-events-auto relative grid h-9 w-9 place-items-center sm:h-11 sm:w-11 bg-night-900/85 text-muted transition hover:bg-night-700 hover:text-holo"
     >
       {children}
+      {badge && <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 animate-pulse rounded-full bg-sun" aria-label="Reward ready" />}
     </button>
   );
 }
@@ -111,7 +113,7 @@ function ByteHint() {
       : left > 0
         ? `There ${left === 1 ? "is" : "are"} still ${left} data shard${left === 1 ? "" : "s"} hidden in the ${r.name}. Try the far corners!`
         : flags.lab_restored
-          ? "While the next gates stabilize, let's replay our challenges and go for 3 stars everywhere."
+          ? "While the next gates stabilize, let's try the daily missions, collect Codex cards, and go for 3 stars everywhere."
           : "Everything's done here! Let's check the World Gate.";
 
   // Pop the hint up briefly whenever the objective changes
@@ -176,8 +178,17 @@ function InteractPrompt({ near }: { near: Interactable | null }) {
   );
 }
 
-export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onMap, onMenu }: { near: Interactable | null; showControls: boolean; hideBottom?: boolean; onProfile: () => void; onSettings: () => void; onMap: () => void; onMenu: () => void }) {
+export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onMap, onCodex, onDaily, onMenu }: { near: Interactable | null; showControls: boolean; hideBottom?: boolean; onProfile: () => void; onSettings: () => void; onMap: () => void; onCodex: () => void; onDaily: () => void; onMenu: () => void }) {
   const mapUnlocked = useGameStore((s) => !!s.flags.quiz_done);
+  const metNova = useGameStore((s) => !!s.flags.met_nova);
+  const dailyReady = useGameStore((s) => {
+    const d = s.daily;
+    if (!d) return false;
+    return d.tasks.some((id) => {
+      const t = dailyById(id);
+      return !!t && !d.claimed.includes(id) && (s.stats[t.stat] ?? 0) - (d.base[t.stat] ?? 0) >= t.target;
+    });
+  });
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
@@ -185,6 +196,12 @@ export function HUD({ near, showControls, hideBottom, onProfile, onSettings, onM
         <div className="flex flex-col items-end gap-2">
           <div className="flex gap-1 sm:gap-1.5">
             {mapUnlocked && <IconButton label="World map" onClick={onMap}><MapIcon size={19} /></IconButton>}
+            {metNova && (
+              <IconButton label="Daily missions" onClick={onDaily} badge={dailyReady}>
+                <CalendarCheck size={19} />
+              </IconButton>
+            )}
+            {metNova && <IconButton label="AI Codex" onClick={onCodex}><BookOpen size={19} /></IconButton>}
             <IconButton label="Trainer profile" onClick={onProfile}><User size={19} /></IconButton>
             <IconButton label="Settings" onClick={onSettings}><Settings size={19} /></IconButton>
             <IconButton label="Main menu" onClick={onMenu}><Home size={19} /></IconButton>

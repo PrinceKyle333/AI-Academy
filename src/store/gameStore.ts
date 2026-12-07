@@ -6,6 +6,7 @@ import { levelFromXp, rankForLevel } from "@/data/progression";
 import { achievementById } from "@/data/achievements";
 import { CHALLENGES, ORIENTATION } from "@/data/missions";
 import { REGIONS, REGION_ORDER, isRegionOpen, regionForShard } from "@/data/regions";
+import { dailyById, pickDailyTasks, todayKey, yesterdayKey, type StatKey } from "@/data/daily";
 import { toast } from "./uiStore";
 import { audio } from "@/lib/audio";
 
@@ -26,6 +27,13 @@ interface Progress {
   region: RegionId;
   /** Last known position per region (null = use the region's spawn). */
   positions: Partial<Record<RegionId, Pos | null>>;
+  /** Lifetime activity counters (drive daily missions). */
+  stats: Partial<Record<StatKey, number>>;
+  /** Today's daily missions; progress = stats now minus `base` snapshot. */
+  daily: { date: string; base: Partial<Record<StatKey, number>>; tasks: string[]; claimed: string[] } | null;
+  streak: { count: number; last: string | null };
+  /** Codex cards the player has already been told about. */
+  codexSeen: string[];
 }
 
 interface GameState extends Progress {
@@ -39,6 +47,11 @@ interface GameState extends Progress {
   setPosition: (region: RegionId, pos: Pos | null) => void;
   /** Moves the player to another region, arriving at `arrival` (or the region's spawn). */
   travel: (region: RegionId, arrival?: Pos | null) => void;
+  bumpStat: (stat: StatKey, amount?: number) => void;
+  /** Rolls new daily missions when the date changes. */
+  ensureDaily: () => void;
+  claimDaily: (taskId: string) => void;
+  markCodexSeen: (ids: string[]) => void;
   resetProgress: () => void;
 }
 
@@ -52,6 +65,10 @@ const fresh = (): Progress => ({
   achievements: [],
   region: "hub",
   positions: {},
+  stats: {},
+  daily: null,
+  streak: { count: 0, last: null },
+  codexSeen: [],
 });
 
 export const useGameStore = create<GameState>()(
@@ -108,6 +125,7 @@ export const useGameStore = create<GameState>()(
           const total = region ? region.shards.length : TOTAL_SHARDS;
           toast({ kind: "shard", title: `Data shard ${n}/${total}`, detail: `${region ? `${region.name} · ` : ""}+${SHARD_XP} XP` });
           if (region?.shardAchievement && n >= total) get().unlockAchievement(region.shardAchievement);
+          get().bumpStat("shards");
         },
 
         completeMission: (id, stars, score) => {
@@ -116,6 +134,8 @@ export const useGameStore = create<GameState>()(
           const firstClear = prev?.status !== "completed";
           const def = CHALLENGES[id] ?? ORIENTATION;
           const xp = (firstClear ? def.baseXp : 0) + Math.max(0, stars - prevStars) * def.xpPerStar;
+          get().bumpStat("challenges");
+          if (stars >= 3) get().bumpStat("stars3");
           tracked(() =>
             set((s) => ({
               xp: s.xp + xp,
@@ -135,14 +155,50 @@ export const useGameStore = create<GameState>()(
 
         setPosition: (region, pos) => set((s) => ({ positions: { ...s.positions, [region]: pos } })),
 
-        travel: (region, arrival = null) => set((s) => ({ region, positions: { ...s.positions, [region]: arrival } })),
+        travel: (region, arrival = null) => {
+          set((s) => ({ region, positions: { ...s.positions, [region]: arrival } }));
+          get().bumpStat("travels");
+        },
+
+        bumpStat: (stat, amount = 1) => set((s) => ({ stats: { ...s.stats, [stat]: (s.stats[stat] ?? 0) + amount } })),
+
+        ensureDaily: () => {
+          const s = get();
+          const date = todayKey();
+          if (s.daily?.date === date) return;
+          // Only count shards the player can actually reach today.
+          const shardsLeft = REGION_ORDER.filter((r) => isRegionOpen(r, s.flags)).flatMap((r) => REGIONS[r].shards).filter((id) => !s.shards.includes(id)).length;
+          set({ daily: { date, base: { ...s.stats }, tasks: pickDailyTasks(date, s.flags, shardsLeft), claimed: [] } });
+        },
+
+        claimDaily: (taskId) => {
+          const s = get();
+          const d = s.daily;
+          const def = dailyById(taskId);
+          if (!d || !def || d.claimed.includes(taskId)) return;
+          if ((s.stats[def.stat] ?? 0) - (d.base[def.stat] ?? 0) < def.target) return;
+          const claimed = [...d.claimed, taskId];
+          tracked(() => set((st) => ({ xp: st.xp + def.xp, daily: { ...d, claimed } })));
+          audio.play("reward");
+          toast({ kind: "xp", title: `+${def.xp} XP`, detail: `Daily mission: ${def.label}` });
+          if (claimed.length === d.tasks.length) {
+            const prev = get().streak;
+            const count = prev.last === yesterdayKey(d.date) ? prev.count + 1 : prev.last === d.date ? prev.count : 1;
+            set({ streak: { count, last: d.date } });
+            toast({ kind: "info", title: `Daily streak: ${count} day${count > 1 ? "s" : ""}`, detail: "All of today's missions complete!" });
+            get().unlockAchievement("daily_first");
+            if (count >= 3) get().unlockAchievement("streak_3");
+          }
+        },
+
+        markCodexSeen: (ids) => set((s) => ({ codexSeen: [...new Set([...s.codexSeen, ...ids])] })),
 
         resetProgress: () => set(fresh()),
       };
     },
     {
       name: "ai-academy-save",
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<Progress> & { hubPosition?: Pos | null };
         if (version < 2) {
@@ -151,12 +207,19 @@ export const useGameStore = create<GameState>()(
           p.positions = { hub: p.hubPosition ?? null };
           delete p.hubPosition;
         }
+        if (version < 3) {
+          p.stats = {};
+          p.daily = null;
+          p.streak = { count: 0, last: null };
+          p.codexSeen = [];
+        }
         return p as Progress;
       },
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({
         hasSave: s.hasSave, appearance: s.appearance, xp: s.xp, flags: s.flags, missions: s.missions,
         shards: s.shards, achievements: s.achievements, region: s.region, positions: s.positions,
+        stats: s.stats, daily: s.daily, streak: s.streak, codexSeen: s.codexSeen,
       }),
     },
   ),

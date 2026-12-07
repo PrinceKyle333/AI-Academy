@@ -211,6 +211,7 @@ export function NetworkForge({ onExit, onFinish }: { onExit: () => void; onFinis
     if (!alive.current) return;
     setTraining(false);
     const st = useGameStore.getState();
+    st.bumpStat("trainings");
     st.unlockAchievement("first_model");
     if (finalAcc >= SOLVE_AT) {
       if (!solved.has(ds)) audio.play("levelup");

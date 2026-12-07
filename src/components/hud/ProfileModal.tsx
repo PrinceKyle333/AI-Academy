@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Bot, BrainCircuit, Camera, ChartLine, Eye, Gem, GraduationCap, Lock, Map as MapIcon, Network, ScanSearch, Sparkles, Tag, Trees, Users } from "lucide-react";
+import { Award, BookOpen, Bot, BrainCircuit, CalendarCheck, Camera, ChartLine, Eye, Flame, Gem, GraduationCap, Lock, Map as MapIcon, Network, ScanSearch, Sparkles, Tag, Trees, Users } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Eyebrow } from "@/components/ui/Panel";
 import { Avatar } from "@/components/characters/Avatar";
@@ -13,7 +13,7 @@ import { TOTAL_SHARDS, useGameStore } from "@/store/gameStore";
 
 const ICONS: Record<AchievementDef["icon"], React.ElementType> = {
   bot: Bot, users: Users, graduation: GraduationCap, sparkles: Sparkles, gem: Gem, map: MapIcon, camera: Camera, tag: Tag, search: ScanSearch, trees: Trees,
-  brain: BrainCircuit, eye: Eye, chart: ChartLine, network: Network,
+  brain: BrainCircuit, eye: Eye, chart: ChartLine, network: Network, calendar: CalendarCheck, flame: Flame, book: BookOpen,
 };
 
 export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => void }) {

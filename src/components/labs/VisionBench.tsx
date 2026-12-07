@@ -160,6 +160,7 @@ export function VisionBench({ onExit, onFinish }: { onExit: () => void; onFinish
     setTrained(true);
     audio.play("levelup");
     const st = useGameStore.getState();
+    st.bumpStat("trainings");
     st.unlockAchievement("first_model");
   };
 

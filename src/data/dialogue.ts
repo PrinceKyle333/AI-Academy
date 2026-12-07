@@ -55,7 +55,7 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
         return {
           lines: [
             L("nova", "The gates to the next regions are still stabilizing. I'll call you the moment one opens."),
-            L("nova", "Until then: replay your challenges for 3 stars, and keep an eye out for the shards you haven't found yet."),
+            L("nova", "Until then: replay your challenges for 3 stars, finish the daily missions, and see how much of the Codex you can collect."),
           ],
         };
       }

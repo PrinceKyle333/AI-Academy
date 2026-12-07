@@ -47,6 +47,14 @@ Controls: **WASD / arrow keys** to move, **click or tap** to walk, **E** (or tap
   - *Network Forge*: stack hidden layers, choose neurons and activations, and watch the decision boundary bend to solve two clusters, a checkerboard (XOR) and a bullseye.
 - When all three stations are powered, the Neural Core comes online and ORION gets stronger.
 
+## What's in Phase 4
+
+- **Daily missions**: three tasks a day, picked from a pool by date (walk, talk, train, travel, earn stars...). Claim the rewards for XP, and keep a daily streak going.
+- **AI Codex**: 18 collectible concept cards in 4 chapters, unlocked as you play, with a toast when a new card arrives.
+- **New cosmetics**: a ponytail, a ranger outfit, a leaf crown and a neural headband, unlocked by streaks, regions and shards.
+- **Polish**: region title cards on arrival, play stats (steps, talks, travels, challenges, 3-star runs), and 3 new achievements (Daily Duty, On a Roll, Bookworm).
+- **Saves**: the save format is now v3. v1 and v2 saves are migrated automatically.
+
 ## Architecture
 
 ```
@@ -58,7 +66,7 @@ src/
     screens/              MainMenu, CharacterCreator, AcademyScreen, Settings, Loading
     hud/                  HUD, DialogueBox, MissionBoard, WorldMap, Profile, Intro,
                           mini-games (Orientation, Labeling, Cleaning) + ChallengeKit, Snapshot,
-                          MetricChart
+                          CodexModal, DailyModal, RegionBanner, MetricChart
     labs/                 TensorFlow.js labs: VisionBench, PredictionConsole, NetworkForge
   game/                   Phaser only
     PhaserGame.tsx        Mounts the game (loaded client-side via next/dynamic)
@@ -71,7 +79,7 @@ src/
   lib/audio.ts            Procedural music + SFX engine
   lib/tf.ts               Lazy TensorFlow.js loader + seeded random helpers
   store/                  Zustand: gameStore (persisted progress), settingsStore, uiStore
-  data/                   Regions, missions + challenges, dialogue, forest content,
+  data/                   Regions, missions + challenges, dialogue, forest content, codex, daily,
                           cosmetics, achievements, progression curves
 ```
 
@@ -85,6 +93,6 @@ Design decisions:
 
 - ~~**Phase 2**: world map and the region pipeline (Data Forest first), more mini-games.~~ Done.
 - ~~**Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.~~ Done.
-- **Phase 4**: daily missions, more cosmetics and collectibles, polish.
+- ~~**Phase 4**: daily missions, more cosmetics and collectibles, polish.~~ Done.
 - **Phase 5**: Classification City and Prediction Valley.
 - **Phase 6**: the ORION finale, ending and post-game.

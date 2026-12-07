@@ -15,6 +15,7 @@ const TIPS = [
   "An epoch is one full pass through the training data.",
   "Learning rate too high? Your loss will explode. Too low? Training takes forever.",
   "Hidden layers let neural networks learn curvy patterns.",
+  "Check the daily missions every day to build your streak!",
 ];
 
 export function LoadingScreen({ label = "Loading", progress }: { label?: string; progress?: number }) {

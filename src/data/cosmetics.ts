@@ -8,6 +8,7 @@ export const HAIR_STYLES: CosmeticOption<HairStyle>[] = [
   { id: "bob", label: "Bob" },
   { id: "buns", label: "Twin Buns" },
   { id: "mohawk", label: "Data Mohawk", unlock: { achievement: "shard_seeker" } },
+  { id: "ponytail", label: "Streak Ponytail", unlock: { achievement: "streak_3" } },
 ];
 
 export const OUTFITS: CosmeticOption<OutfitStyle>[] = [
@@ -15,6 +16,7 @@ export const OUTFITS: CosmeticOption<OutfitStyle>[] = [
   { id: "jacket", label: "Field Jacket" },
   { id: "hoodie", label: "Code Hoodie" },
   { id: "labcoat", label: "Lab Coat", unlock: { level: 3 } },
+  { id: "ranger", label: "Forest Ranger Vest", unlock: { achievement: "forest_restored" } },
 ];
 
 export const ACCESSORIES: CosmeticOption<AccessoryStyle>[] = [
@@ -23,6 +25,8 @@ export const ACCESSORIES: CosmeticOption<AccessoryStyle>[] = [
   { id: "headphones", label: "Headphones" },
   { id: "visor", label: "Holo Visor", unlock: { level: 2 } },
   { id: "goggles", label: "Lab Goggles", unlock: { achievement: "perfect_sort" } },
+  { id: "leafcrown", label: "Leaf Crown", unlock: { achievement: "forest_seeker" } },
+  { id: "neuralband", label: "Neural Headband", unlock: { achievement: "lab_restored" } },
 ];
 
 export const SKIN_TONES = ["#fde0c8", "#f1c7a5", "#e0a67a", "#c68863", "#a8704e", "#8d5a3c", "#6b4430", "#4a2f22"];

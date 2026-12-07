@@ -13,6 +13,9 @@ import { OrientationChallenge } from "@/components/hud/OrientationChallenge";
 import { LabelingChallenge } from "@/components/hud/LabelingChallenge";
 import { CleaningChallenge } from "@/components/hud/CleaningChallenge";
 import { WorldMap } from "@/components/hud/WorldMap";
+import { CodexModal } from "@/components/hud/CodexModal";
+import { DailyModal } from "@/components/hud/DailyModal";
+import { RegionBanner } from "@/components/hud/RegionBanner";
 import { VisionBench } from "@/components/labs/VisionBench";
 import { PredictionConsole } from "@/components/labs/PredictionConsole";
 import { NetworkForge } from "@/components/labs/NetworkForge";
@@ -26,6 +29,7 @@ import { dialogueFor } from "@/data/dialogue";
 import { CHALLENGES, TRAP_IDS, sampleFlag } from "@/data/missions";
 import { REGIONS, isRegionOpen } from "@/data/regions";
 import { CHARACTERS } from "@/data/characters";
+import { CODEX, unlockedCodex } from "@/data/codex";
 import { audio } from "@/lib/audio";
 import { useGameStore } from "@/store/gameStore";
 import { toast } from "@/store/uiStore";
@@ -72,9 +76,12 @@ export function AcademyScreen() {
   const [challenge, setChallenge] = useState<ChallengeId | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [codexOpen, setCodexOpen] = useState(false);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const [banner, setBanner] = useState<RegionId | null>(null);
   const [controlsHint, setControlsHint] = useState(true);
 
-  const locked = !ready || !introSeen || !!dialogue || boardOpen || mapOpen || !!challenge || settingsOpen || profileOpen;
+  const locked = !ready || !introSeen || !!dialogue || boardOpen || mapOpen || !!challenge || settingsOpen || profileOpen || codexOpen || dailyOpen;
 
   useEffect(() => {
     bridge.locked = locked;
@@ -83,6 +90,29 @@ export function AcademyScreen() {
   useEffect(() => {
     audio.setTheme(REGIONS[region].music);
   }, [region]);
+
+  // Daily missions roll over at local midnight.
+  useEffect(() => {
+    useGameStore.getState().ensureDaily();
+    const id = setInterval(() => useGameStore.getState().ensureDaily(), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Announce newly unlocked Codex cards (and the collector achievement).
+  useEffect(
+    () =>
+      useGameStore.subscribe((s, prev) => {
+        if (s.flags === prev.flags) return;
+        const fresh = unlockedCodex(s.flags).filter((c) => !s.codexSeen.includes(c.id));
+        if (!fresh.length) return;
+        s.markCodexSeen(fresh.map((c) => c.id));
+        if (s.hasSave && s.flags.intro_seen) {
+          toast({ kind: "info", title: fresh.length > 1 ? `${fresh.length} Codex cards unlocked` : `Codex card: ${fresh[0].title}`, detail: "Open the AI Codex from the top bar." });
+        }
+        if (unlockedCodex(s.flags).length >= Math.ceil(CODEX.length / 2)) s.unlockAchievement("codex_half");
+      }),
+    [],
+  );
 
   useEffect(() => {
     const t = setTimeout(() => setControlsHint(false), 12000);
@@ -117,6 +147,7 @@ export function AcademyScreen() {
     (r: RegionId) => {
       setReady(true);
       setTraveling(false);
+      setBanner(r);
       const s = useGameStore.getState();
       if (r === "forest" && !s.flags.visited_forest) {
         s.setFlags(["visited_forest"]);
@@ -191,6 +222,7 @@ export function AcademyScreen() {
         if (result.setFlags) s.setFlags(result.setFlags);
         result.achievements?.forEach((a) => s.unlockAchievement(a));
         if (result.xp) s.grantXp(result.xp, who ? `Talked with ${who}` : "Discovery");
+        if (who) s.bumpStat("talks");
         const nf = useGameStore.getState().flags;
         if (nf.met_pixel && nf.met_circuit) s.unlockAchievement("socialite");
       });
@@ -204,7 +236,16 @@ export function AcademyScreen() {
       bus.on("world:ready", onRegionReady),
       bus.on("world:near", setNear),
       bus.on("world:interact", handleInteract),
-      bus.on("world:pos", (p) => useGameStore.getState().setPosition(p.region, { x: p.x, y: p.y })),
+      bus.on("world:pos", (p) => {
+        const s = useGameStore.getState();
+        const prev = s.positions[p.region];
+        // ~40 world pixels per step; ignore jumps (travel, respawn)
+        if (prev) {
+          const d = Math.hypot(p.x - prev.x, p.y - prev.y);
+          if (d < 600) s.bumpStat("steps", Math.round(d / 40));
+        }
+        s.setPosition(p.region, { x: p.x, y: p.y });
+      }),
     ];
     return () => offs.forEach((off) => off());
   }, [handleInteract, onRegionReady]);
@@ -301,6 +342,8 @@ export function AcademyScreen() {
           onProfile={() => setProfileOpen(true)}
           onSettings={() => setSettingsOpen(true)}
           onMap={() => setMapOpen(true)}
+          onCodex={() => setCodexOpen(true)}
+          onDaily={() => setDailyOpen(true)}
           onMenu={() => router.push("/")}
         />
       )}
@@ -346,6 +389,9 @@ export function AcademyScreen() {
         {challenge === "lab-forge" && <NetworkForge key="lab-forge" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-forge", st, sc)} />}
       </AnimatePresence>
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <CodexModal open={codexOpen} onClose={() => setCodexOpen(false)} />
+      <DailyModal open={dailyOpen} onClose={() => setDailyOpen(false)} />
+      <RegionBanner region={ready && introSeen && !dialogue ? banner : null} onDone={() => setBanner(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} onProgressReset={() => router.push("/")} />
 
       <AnimatePresence>

@@ -35,6 +35,8 @@ export async function loadCharacterTextures(scene: Phaser.Scene, player: Appeara
     ["npc-pixel", avatarSvg(CHARACTERS.pixel.appearance!, { scale: 2 })],
     ["npc-circuit", avatarSvg(CHARACTERS.circuit.appearance!, { scale: 2 })],
     ["npc-echo", avatarSvg(CHARACTERS.echo.appearance!, { scale: 2 })],
+    ["npc-sora", avatarSvg(CHARACTERS.sora.appearance!, { scale: 2 })],
+    ["npc-juniper", avatarSvg(CHARACTERS.juniper.appearance!, { scale: 2 })],
     ...BYTE_MOODS.map((m) => [`byte-${m}`, byteSvg(m, 120)] as [string, string]),
   ];
   let done = 0;
@@ -89,6 +91,24 @@ export function makeProceduralTextures(scene: Phaser.Scene) {
   g.lineStyle(1, 0x181d4a, 1).lineBetween(32, 0, 32, 64).lineBetween(0, 32, 64, 32);
   g.fillStyle(0x2c3a80, 1).fillCircle(32, 32, 1.6);
   g.generateTexture("labfloor", 64, 64);
+
+  // City street tile
+  g.clear();
+  g.fillStyle(0x0f1030, 1).fillRect(0, 0, 64, 64);
+  g.lineStyle(1, 0x191a46, 1).strokeRect(0.5, 0.5, 63, 63);
+  g.fillStyle(0x16173f, 1).fillRect(4, 4, 26, 26).fillRect(34, 34, 26, 26);
+  g.fillStyle(0xff6fb5, 0.35).fillCircle(32, 32, 1.4);
+  g.generateTexture("street", 64, 64);
+
+  // Valley meadow tile
+  g.clear();
+  g.fillStyle(0x1c2418, 1).fillRect(0, 0, 64, 64);
+  const grass: [number, number][] = [[8, 12], [24, 42], [42, 18], [54, 50], [32, 58], [12, 32], [58, 28], [36, 34], [6, 54], [48, 6]];
+  g.lineStyle(1.5, 0x2c3a22, 1);
+  for (const [x, y] of grass) g.lineBetween(x, y, x - 2, y - 6).lineBetween(x, y, x + 1, y - 7);
+  g.fillStyle(0x6b7a3a, 0.7).fillCircle(46, 40, 1.3).fillCircle(18, 22, 1.1);
+  g.fillStyle(0xffc857, 0.45).fillCircle(28, 10, 1.1);
+  g.generateTexture("meadow", 64, 64);
 
   // Invisible physics body
   g.clear();

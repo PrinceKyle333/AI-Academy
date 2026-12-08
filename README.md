@@ -55,6 +55,20 @@ Controls: **WASD / arrow keys** to move, **click or tap** to walk, **E** (or tap
 - **Polish**: region title cards on arrival, play stats (steps, talks, travels, challenges, 3-star runs), and 3 new achievements (Daily Duty, On a Roll, Bookworm).
 - **Saves**: the save format is now v3. v1 and v2 saves are migrated automatically.
 
+## What's in Phase 5
+
+- **Classification City**: a neon city at night with hover cars, delivery drones, a fountain and 3 more shards. It opens once the Neural Network Lab is restored.
+- **Mission "Who Goes There?"**: meet Sora and rebuild the City Sorter's three classifiers.
+  - *Parcel Sorter*: build a decision tree by choosing yes/no questions about features (weight, fragile, size...). Each leaf answers with its majority dock, then the tree is tested on parcels it has never seen. Some clues only look useful.
+  - *Census Kiosk*: k-nearest neighbors. Choose k for each newcomer and watch the neighbors vote. k = 1 gets fooled by outliers.
+  - *Spam Filter*: slide a decision threshold over the model's spam scores. A live confusion matrix shows true/false positives and negatives against three targets.
+- **Prediction Valley**: farmland at golden hour with windmills, a river and bridge, an orchard, wandering chickens and 3 more shards.
+- **Mission "Tomorrow's Harvest"**: help Juniper light the Forecast Beacon.
+  - *Harvest Forecast*: pick features for a least-squares forecast and compare training error with error on new fields. Junk features lower the training error but raise the real error.
+  - *Curve Fitter*: slide a polynomial's degree from underfitting to overfitting, and watch the U-shaped validation curve.
+  - *Orchard Groups*: k-means clustering, step by step (assign, move, repeat), then use the elbow chart to find how many kinds of tree there are.
+- **Collectibles**: 11 Codex cards in two new chapters (Classification and Prediction), 10 new achievements, and new cosmetics: Neon Trenchcoat, Valley Overalls and City Shades.
+
 ## Architecture
 
 ```
@@ -68,18 +82,19 @@ src/
                           mini-games (Orientation, Labeling, Cleaning) + ChallengeKit, Snapshot,
                           CodexModal, DailyModal, RegionBanner, MetricChart
     labs/                 TensorFlow.js labs: VisionBench, PredictionConsole, NetworkForge
+    city/, valley/        Classification City and Prediction Valley mini-games (plain JS math)
   game/                   Phaser only
     PhaserGame.tsx        Mounts the game (loaded client-side via next/dynamic)
     bus.ts                Typed React <-> Phaser event bus
     scenes/               BootScene (textures), ExploreScene (shared gameplay loop),
-                          HubScene, ForestScene, LabScene (one per region)
+                          HubScene, ForestScene, LabScene, CityScene, ValleyScene (one per region)
     world/                Per-region layouts + procedural props (baked to textures once)
     textures.ts           SVG -> Phaser texture rasterization
   lib/svg/                Character art as SVG builders, shared by React and Phaser
   lib/audio.ts            Procedural music + SFX engine
   lib/tf.ts               Lazy TensorFlow.js loader + seeded random helpers
   store/                  Zustand: gameStore (persisted progress), settingsStore, uiStore
-  data/                   Regions, missions + challenges, dialogue, forest content, codex, daily,
+  data/                   Regions, missions + challenges, dialogue, forest/city/valley content, codex, daily,
                           cosmetics, achievements, progression curves
 ```
 
@@ -94,5 +109,5 @@ Design decisions:
 - ~~**Phase 2**: world map and the region pipeline (Data Forest first), more mini-games.~~ Done.
 - ~~**Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.~~ Done.
 - ~~**Phase 4**: daily missions, more cosmetics and collectibles, polish.~~ Done.
-- **Phase 5**: Classification City and Prediction Valley.
+- ~~**Phase 5**: Classification City and Prediction Valley.~~ Done.
 - **Phase 6**: the ORION finale, ending and post-game.

@@ -39,7 +39,7 @@ export function avatarSvg(a: Appearance, opts: { portrait?: boolean; scale?: num
   </g>`);
 
   // Torso by outfit
-  const armColor = a.outfit === "labcoat" ? "#e8ecff" : a.outfit === "ranger" ? "#e8dcc0" : oc;
+  const armColor = a.outfit === "labcoat" ? "#e8ecff" : a.outfit === "ranger" ? "#e8dcc0" : a.outfit === "overalls" ? acc : oc;
   const g = (inner: string) => `<g stroke="${OUTLINE}" stroke-width="1.5" stroke-linejoin="round">${inner}</g>`;
   switch (a.outfit) {
     case "academy":
@@ -67,6 +67,23 @@ export function avatarSvg(a: Appearance, opts: { portrait?: boolean; scale?: num
         <rect x="21" y="61" width="6.5" height="5.5" rx="1" fill="${ocDark}"/>
         <rect x="36.5" y="61" width="6.5" height="5.5" rx="1" fill="${ocDark}"/>`));
       add(`<path d="M24 54 Q26 51 28 54 Q26 57 24 54 Z" fill="${acc}"/><rect x="19" y="71" width="26" height="3" fill="#6b4e38"/>`);
+      break;
+    case "trench":
+      add(g(`<path d="M18 56 Q18 49 26 49 L38 49 Q46 49 46 56 L48 81 L16 81 Z" fill="${oc}"/>
+        <path d="M26 49 L32 60 L38 49 Z" fill="#141838"/>
+        <path d="M32 60 L32 81" stroke="${ocDark}" stroke-width="1.5"/>`));
+      add(`<path d="M26 49 L22 62 L28 58 Z M38 49 L42 62 L36 58 Z" fill="${ocDark}"/>
+        <path d="M18 68 L46 68" stroke="${acc}" stroke-width="2.2"/>
+        <path d="M26.5 49.5 L32 59.5 L37.5 49.5" stroke="${acc}" stroke-width="1.2" fill="none" opacity=".9"/>
+        <circle cx="35" cy="64" r="1.1" fill="${acc}"/><circle cx="35" cy="73" r="1.1" fill="${acc}"/>`);
+      break;
+    case "overalls":
+      add(g(`<path d="M19 56 Q19 49 26 49 L38 49 Q45 49 45 56 L45 76 L19 76 Z" fill="${acc}"/>
+        <path d="M23 59 L41 59 L42 76 L22 76 Z" fill="${oc}"/>
+        <path d="M24 49.5 L26 59 M40 49.5 L38 59" stroke="${oc}" stroke-width="3"/>`));
+      add(`<circle cx="26" cy="60.5" r="1.3" fill="#ffc857"/><circle cx="38" cy="60.5" r="1.3" fill="#ffc857"/>
+        <rect x="28.5" y="63" width="7" height="5" rx="1" fill="${ocDark}"/>
+        <path d="M22 72 L42 72" stroke="${ocDark}" stroke-width="1" stroke-dasharray="2 1.5"/>`);
       break;
     case "labcoat":
       add(g(`<path d="M18 56 Q18 49 26 49 L38 49 Q46 49 46 56 L47 80 L17 80 Z" fill="#e8ecff"/>
@@ -142,6 +159,12 @@ export function avatarSvg(a: Appearance, opts: { portrait?: boolean; scale?: num
         <path d="M20 20 L26 17.6 L32 16.8 L38 17.6 L44 20" stroke="${acc}" stroke-width="1" fill="none" opacity=".9"/>
         <circle cx="20" cy="20" r="2" fill="${acc}"/><circle cx="32" cy="16.8" r="2.4" fill="${acc}"/><circle cx="44" cy="20" r="2" fill="${acc}"/>
         <circle cx="26" cy="17.6" r="1.4" fill="#fff"/><circle cx="38" cy="17.6" r="1.4" fill="#fff"/>`);
+      break;
+    case "shades":
+      add(`<path d="M14 31 L50 31" stroke="#1d2450" stroke-width="2"/>
+        <path d="M17 29.5 L30 29.5 L29 36.5 Q23.5 39 18 36.5 Z" fill="#141838" stroke="${OUTLINE}" stroke-width="1.2"/>
+        <path d="M34 29.5 L47 29.5 L46 36.5 Q40.5 39 35 36.5 Z" fill="#141838" stroke="${OUTLINE}" stroke-width="1.2"/>
+        <path d="M19.5 31.5 L24 31.5 M36.5 31.5 L41 31.5" stroke="${acc}" stroke-width="1.4" stroke-linecap="round"/>`);
       break;
     case "goggles":
       add(`<path d="M13 19 Q32 13 51 19" stroke="#1d2450" stroke-width="3" fill="none"/>

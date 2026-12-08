@@ -42,6 +42,12 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
   "lab-vision": { id: "lab-vision", title: "Vision Bench", baseXp: 160, xpPerStar: 40, maxScore: 100 },
   "lab-regress": { id: "lab-regress", title: "Prediction Console", baseXp: 160, xpPerStar: 40, maxScore: 3 },
   "lab-forge": { id: "lab-forge", title: "Network Forge", baseXp: 180, xpPerStar: 45, maxScore: 3 },
+  "cc-tree": { id: "cc-tree", title: "Parcel Sorter", baseXp: 170, xpPerStar: 40, maxScore: 100 },
+  "cc-knn": { id: "cc-knn", title: "Census Kiosk", baseXp: 170, xpPerStar: 40, maxScore: 6 },
+  "cc-filter": { id: "cc-filter", title: "Spam Filter", baseXp: 180, xpPerStar: 45, maxScore: 3 },
+  "pv-forecast": { id: "pv-forecast", title: "Harvest Forecast", baseXp: 180, xpPerStar: 45, maxScore: 100 },
+  "pv-curve": { id: "pv-curve", title: "Curve Fitter", baseXp: 180, xpPerStar: 45, maxScore: 3 },
+  "pv-cluster": { id: "pv-cluster", title: "Orchard Groups", baseXp: 180, xpPerStar: 45, maxScore: 3 },
 };
 
 export const ORIENTATION: MissionDef & ChallengeDef = {
@@ -130,7 +136,63 @@ export const SPARK_THE_NEURONS: MissionDef = {
   },
 };
 
-export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA, SPARK_THE_NEURONS];
+export const WHO_GOES_THERE: MissionDef = {
+  id: "cc-1",
+  title: "Who Goes There?",
+  region: "city",
+  location: "Classification City",
+  type: "Decision Trees + Nearest Neighbors + Evaluation",
+  story:
+    "Classification City runs on sorting: parcels, citizens, messages. Since ORION fell, the City Sorter has been putting everything in the wrong place. Sora, the city's systems engineer, needs a trainer to rebuild its three classifiers before the city grinds to a halt.",
+  objectives: [
+    { id: "sora", label: "Meet Sora in the central plaza", hint: "Sora is standing next to the City Sorter tower in the middle of the plaza.", flags: ["city_sora"] },
+    { id: "tree", label: "Build a decision tree at the Sorting Office", hint: "The Sorting Office is on the west side of the plaza. Look for the conveyor belt full of parcels.", flags: ["tree_done"] },
+    { id: "knn", label: "Classify newcomers at the Census Kiosk", hint: "The Census Kiosk is on the east side of the plaza, under the glowing map screen.", flags: ["knn_done"] },
+    { id: "filter", label: "Tune the spam filter at the Message Tower", hint: "The Message Tower is the tall antenna at the north end of the city.", flags: ["filter_done"] },
+  ],
+  challenges: ["cc-tree", "cc-knn", "cc-filter"],
+  doneFlag: "city_restored",
+  learning: {
+    concept: "Classification",
+    points: [
+      "Classification means sorting things into categories (classes), like 'spam' or 'not spam'.",
+      "Features are the clues a model looks at: weight, size, color, words in a message.",
+      "A decision tree asks yes/no questions about features, one after another, until it reaches an answer.",
+      "Nearest neighbors classifies something new by looking at the most similar examples it already knows.",
+      "Accuracy isn't everything: you also have to decide which mistakes are worse.",
+    ],
+  },
+};
+
+export const TOMORROWS_HARVEST: MissionDef = {
+  id: "pv-1",
+  title: "Tomorrow's Harvest",
+  region: "valley",
+  location: "Prediction Valley",
+  type: "Features + Overfitting + Clustering",
+  story:
+    "Prediction Valley feeds all of NEXUS, and its farmers plan every season with forecasts. With ORION gone, the forecasts are wild guesses. Juniper, the valley's forecaster, needs help choosing good clues, fitting honest curves and finding patterns nobody labeled.",
+  objectives: [
+    { id: "juniper", label: "Meet Juniper at the farmhouse", hint: "Juniper's farmhouse is just north of the World Gate, by the big windmill.", flags: ["valley_juniper"] },
+    { id: "forecast", label: "Pick the right clues at the Weather Station", hint: "The Weather Station is on the western hill. It has a spinning anemometer on top.", flags: ["forecast_done"] },
+    { id: "curve", label: "Fit the growth curve at the Old Observatory", hint: "The Old Observatory is on the eastern ridge, past the wheat fields.", flags: ["curve_done"] },
+    { id: "cluster", label: "Group the orchard at the Orchard Barn", hint: "The Orchard Barn is at the north end of the valley, past the river bridge.", flags: ["cluster_done"] },
+  ],
+  challenges: ["pv-forecast", "pv-curve", "pv-cluster"],
+  doneFlag: "valley_restored",
+  learning: {
+    concept: "Prediction & patterns",
+    points: [
+      "Good predictions need good features: clues that are actually related to what you're predicting.",
+      "Adding useless features can make a model worse, because it starts learning noise.",
+      "Overfitting means memorizing the training data, wiggles and all, and failing on new data.",
+      "Underfitting means the model is too simple to capture the real pattern.",
+      "Clustering finds groups in data that has no labels at all. That's unsupervised learning.",
+    ],
+  },
+};
+
+export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA, SPARK_THE_NEURONS, WHO_GOES_THERE, TOMORROWS_HARVEST];
 export const missionById = (id: string) => MISSIONS.find((m) => m.id === id);
 
 /** A mission is available once its region (and its own unlock flag, if any) is open. */

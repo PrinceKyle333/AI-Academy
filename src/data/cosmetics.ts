@@ -17,6 +17,8 @@ export const OUTFITS: CosmeticOption<OutfitStyle>[] = [
   { id: "hoodie", label: "Code Hoodie" },
   { id: "labcoat", label: "Lab Coat", unlock: { level: 3 } },
   { id: "ranger", label: "Forest Ranger Vest", unlock: { achievement: "forest_restored" } },
+  { id: "trench", label: "Neon Trenchcoat", unlock: { achievement: "city_restored" } },
+  { id: "overalls", label: "Valley Overalls", unlock: { achievement: "valley_restored" } },
 ];
 
 export const ACCESSORIES: CosmeticOption<AccessoryStyle>[] = [
@@ -27,6 +29,7 @@ export const ACCESSORIES: CosmeticOption<AccessoryStyle>[] = [
   { id: "goggles", label: "Lab Goggles", unlock: { achievement: "perfect_sort" } },
   { id: "leafcrown", label: "Leaf Crown", unlock: { achievement: "forest_seeker" } },
   { id: "neuralband", label: "Neural Headband", unlock: { achievement: "lab_restored" } },
+  { id: "shades", label: "City Shades", unlock: { achievement: "city_seeker" } },
 ];
 
 export const SKIN_TONES = ["#fde0c8", "#f1c7a5", "#e0a67a", "#c68863", "#a8704e", "#8d5a3c", "#6b4430", "#4a2f22"];

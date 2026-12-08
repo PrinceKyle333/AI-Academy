@@ -20,6 +20,8 @@ const L = (speaker: DialogueLine["speaker"], text: string, extra: Partial<Dialog
 export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null {
   if (ctx.region === "forest") return forestDialogue(id, ctx);
   if (ctx.region === "lab") return labDialogue(id, ctx);
+  if (ctx.region === "city") return cityDialogue(id, ctx);
+  if (ctx.region === "valley") return valleyDialogue(id, ctx);
   const { name, flags } = ctx;
   switch (id) {
     case "nova":
@@ -51,11 +53,50 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           ],
         };
       }
+      if (flags.valley_restored && flags.nova_valley_report) {
+        return {
+          lines: [
+            L("nova", "ORION remembers everything again, but it still can't learn. I'm studying the logs to work out what's missing."),
+            L("nova", "Until then, NEXUS is yours to explore. Go for 3 stars, find the last shards, and keep your daily streak alive."),
+          ],
+        };
+      }
+      if (flags.valley_restored) {
+        return {
+          lines: [
+            L("nova", `${name}. The Forecast Beacon is lit. Every region of NEXUS is restored.`),
+            L("nova", "ORION's knowledge is back: data from the forest, neurons from the lab, classes from the city, predictions from the valley."),
+            L("nova", "But something is still wrong. ORION remembers what it learned, yet it has forgotten how to learn. I need time to find out why."),
+            L("byte", "ORION forgot how to learn? That's like me forgetting how to beep. Terrifying.", { mood: "confused" }),
+          ],
+          setFlags: ["nova_valley_report"],
+          xp: 25,
+        };
+      }
+      if (flags.city_restored && flags.nova_city_report) {
+        return {
+          lines: [
+            L("nova", "Prediction Valley is open through the World Gate. Juniper is expecting you at the farm."),
+            L("nova", "Classification sorts things into groups. Prediction guesses numbers. The valley will teach you the difference between a good guess and a lucky one."),
+          ],
+        };
+      }
+      if (flags.city_restored) {
+        return {
+          lines: [
+            L("nova", `The City Sorter is back online, ${name}! Parcels, messages, newcomers: all in the right place again.`),
+            L("nova", "Classification is everywhere: spam filters, medical scans, even BYTE recognizing your face. And you learned the hard part: deciding which mistakes matter most."),
+            L("nova", "One region left. Prediction Valley's gate just stabilized. Juniper, the valley's forecaster, could use your help."),
+          ],
+          setFlags: ["nova_city_report"],
+          xp: 25,
+        };
+      }
       if (flags.lab_restored && flags.nova_lab_report) {
         return {
           lines: [
-            L("nova", "The gates to the next regions are still stabilizing. I'll call you the moment one opens."),
-            L("nova", "Until then: replay your challenges for 3 stars, finish the daily missions, and see how much of the Codex you can collect."),
+            L("nova", "Classification City is reachable through the World Gate. Sora, the city's engineer, is waiting by the City Sorter."),
+            L("byte", "Neon lights and sorting machines. I've been training my whole life for this. Well, for three weeks.", { mood: "happy" }),
           ],
         };
       }
@@ -64,7 +105,7 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           lines: [
             L("nova", `The Neural Network Lab is humming again, ${name}. ORION's signal has never been this strong since the fall.`),
             L("nova", "You've trained models that see, predict and think. That's what real AI engineers do every day."),
-            L("nova", "The next regions are still dark, but ORION's signal is getting stronger every day. Their gates will stabilize soon."),
+            L("nova", "And good news: Classification City's gate has stabilized. The City Sorter has been sending parcels to the wrong districts for weeks. Sora will meet you there."),
           ],
           setFlags: ["nova_lab_report"],
           xp: 25,
@@ -146,7 +187,19 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
     case "orion":
       return {
         lines: [
-          ...(flags.lab_restored
+          ...(flags.valley_restored
+            ? [
+                L("orion", "NEXUS CORE ▓▓▓▓▓▓▓▓░ SIGNAL INTEGRITY: 82% ░ ALL CLUSTERS RESTORED ░ LEARNING PIPELINE: SCRAMBLED"),
+                L("orion", "I remember... everything. But I cannot... learn. Help me... put the pieces in order..."),
+                L("byte", "Professor Nova will know what to do. Let's go talk to her!", { mood: "happy" }),
+              ]
+            : flags.city_restored
+            ? [
+                L("orion", "NEXUS CORE ▓▓▓▓▓▓░ SIGNAL INTEGRITY: 64% ░ CLUSTERS 'DATA', 'NEURONS', 'CLASSES' — RESTORED"),
+                L("orion", "I can tell things apart again... trainer. One region... remains."),
+                L("byte", "Almost two-thirds of ORION! The valley is next.", { mood: "excited" }),
+              ]
+            : flags.lab_restored
             ? [
                 L("orion", "NEXUS CORE ▓▓▓▓▓░ SIGNAL INTEGRITY: 46% ░ CLUSTERS 'DATA', 'NEURONS' — RESTORED"),
                 L("orion", "...I can... learn again... thank you, trainer..."),
@@ -184,6 +237,150 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
         };
       }
       return null; // opens the world map
+
+    default:
+      return null;
+  }
+}
+
+function cityDialogue(id: InteractableId, { name, flags }: Ctx): DialogueResult | null {
+  const done = ["tree_done", "knn_done", "filter_done"].filter((f) => flags[f]).length;
+  switch (id) {
+    case "sora":
+      if (!flags.city_sora) {
+        return {
+          lines: [
+            L("sora", "Whoa, a trainer! Finally. I'm Sora. I keep Classification City running. Or I did, until ORION fell."),
+            L("sora", "This whole city runs on sorting. Every parcel, every message, every new citizen gets put in the right class by the City Sorter. That's classification."),
+            L("sora", "Since the fall, the Sorter's three classifiers forgot everything. Parcels go to the wrong dock, spam floods the inbox, and the census is a mess."),
+            L("sora", "West side: the Sorting Office. Build a decision tree for the parcels. East: the Census Kiosk. Place newcomers using their nearest neighbors."),
+            L("sora", "And up north, the Message Tower's spam filter. That one's tricky: you'll have to decide which mistakes are worse."),
+            L("byte", "Sorting? I LOVE sorting! I once sorted 500 pictures into 'sandwich' and... 'sandwich'.", { mood: "excited" }),
+            L("sora", "...Right. Well, today you'll learn about features: the clues that tell things apart. Go get 'em."),
+          ],
+          setFlags: ["city_sora"],
+          xp: 15,
+        };
+      }
+      if (flags.city_restored) {
+        return {
+          lines: [
+            L("sora", "Look at those parcels fly. Right dock, every time. You did that."),
+            L("sora", "Come back whenever you like and try for better scores. A classifier is never really finished."),
+          ],
+        };
+      }
+      if (done === 3) {
+        return {
+          lines: [
+            L("sora", "Tree, neighbors, filter: all three classifiers rebuilt. Stand back. I'm rebooting the City Sorter.", { event: "sorter_online" }),
+            L("system", "CITY SORTER — ONLINE · 3 CLASSIFIERS LOADED · LINK TO ORION RE-ESTABLISHED"),
+            L("byte", "Everything's going to the right place! The parcels look so happy!", { mood: "excited" }),
+            L("sora", `That's it, ${name}. You learned what every classifier needs: good features, a smart way to decide, and honesty about its mistakes.`),
+            L("sora", "Go tell Professor Nova. And hey, visit again. The city's more fun with you around."),
+          ],
+          setFlags: ["city_restored"],
+          achievements: ["city_restored"],
+          xp: 40,
+        };
+      }
+      return {
+        lines: [
+          L("sora", `${done} of 3 classifiers fixed. ${!flags.tree_done ? "The Sorting Office is west of the plaza. " : ""}${!flags.knn_done ? "The Census Kiosk is east. " : ""}${!flags.filter_done ? "The Message Tower is north, up the avenue." : ""}`.trim()),
+          L("sora", "Remember: a classifier is only as good as the clues it looks at."),
+        ],
+      };
+
+    case "sorter":
+      return {
+        lines: [
+          L("system", `CITY SORTER — ${done}/3 CLASSIFIERS ONLINE${done === 3 ? " · READY TO REBOOT" : ""}`),
+          L("byte", done === 3 ? "All three rings are glowing! Let's tell Sora." : "Each ring is one classifier. Let's light them all up!", { mood: done === 3 ? "excited" : "idle" }),
+        ],
+      };
+
+    case "fountain":
+      return {
+        lines: [
+          L("system", "The fountain is full of coins. A sign reads: 'Wishes classified within 3-5 business days.'"),
+          L("byte", "I wish for... more training data! And a hat.", { mood: "happy" }),
+        ],
+        setFlags: ["fountain_wish"],
+        xp: flags.fountain_wish ? 0 : 5,
+      };
+
+    case "tree":
+    case "knn":
+    case "filter":
+      if (!flags.city_sora) return { lines: [L("byte", "This kiosk is locked. Sora is in the middle of the plaza, next to the big tower. Let's say hi first!", { mood: "idle" })] };
+      return null; // opens the challenge
+
+    default:
+      return null;
+  }
+}
+
+function valleyDialogue(id: InteractableId, { name, flags }: Ctx): DialogueResult | null {
+  const done = ["forecast_done", "curve_done", "cluster_done"].filter((f) => flags[f]).length;
+  switch (id) {
+    case "juniper":
+      if (!flags.valley_juniper) {
+        return {
+          lines: [
+            L("juniper", "Well, hello there! You must be the trainer everyone's talking about. I'm Juniper, the valley's forecaster."),
+            L("juniper", "Prediction Valley grows food for all of NEXUS. Every season, farmers ask me: how much will we harvest? When will it bloom? I used to answer with ORION's help."),
+            L("juniper", "Now my forecasts are... guesses. And a guess with nothing behind it is just luck."),
+            L("juniper", "Three things need fixing. The Weather Station on the west hill needs the right clues. The Old Observatory on the east ridge needs an honest growth curve."),
+            L("juniper", "And past the river, the Orchard Barn. Nobody remembers which trees are which, and there are no labels. We'll have to find the groups ourselves."),
+            L("byte", "Predicting the future? Like a fortune teller? I see... a sandwich in your future.", { mood: "happy" }),
+            L("juniper", "Ha! Not magic, BYTE. Patterns. The past, done carefully, tells you a lot about tomorrow."),
+          ],
+          setFlags: ["valley_juniper"],
+          xp: 15,
+        };
+      }
+      if (flags.valley_restored) {
+        return {
+          lines: [
+            L("juniper", "The Beacon's sweeping the fields again. Best forecast we've had in years."),
+            L("juniper", `Go on, ${name}. Professor Nova will want to hear about this. I think ORION's almost home.`),
+          ],
+        };
+      }
+      if (done === 3) {
+        return {
+          lines: [
+            L("juniper", "Weather, growth and orchard: all three done! Let's light the Forecast Beacon.", { event: "beacon_online" }),
+            L("system", "FORECAST BEACON — LIT · VALLEY FORECASTS ONLINE · LINK TO ORION RE-ESTABLISHED"),
+            L("byte", "It's so bright! I can see tomorrow from here! ...It looks sunny.", { mood: "excited" }),
+            L("juniper", `You picked honest clues, you didn't fall for a curve that memorized the noise, and you found patterns nobody labeled. That's real forecasting, ${name}.`),
+            L("juniper", "Every region is restored now. Hurry back to the academy. I have a feeling ORION is waiting for you."),
+          ],
+          setFlags: ["valley_restored"],
+          achievements: ["valley_restored"],
+          xp: 40,
+        };
+      }
+      return {
+        lines: [
+          L("juniper", `${done} of 3 done. ${!flags.forecast_done ? "The Weather Station is up the west hill. " : ""}${!flags.curve_done ? "The Old Observatory is on the east ridge. " : ""}${!flags.cluster_done ? "The Orchard Barn is across the bridge, to the north." : ""}`.trim()),
+          L("juniper", "Always check your forecasts on days you didn't learn from. That's the only honest test."),
+        ],
+      };
+
+    case "beacon":
+      return {
+        lines: [
+          L("system", `FORECAST BEACON — ${done}/3 LENSES LIT`),
+          L("byte", done === 3 ? "All three lenses are glowing! Juniper's going to love this." : "Each lens lights up when we fix one forecast. Let's light them all!", { mood: done === 3 ? "excited" : "idle" }),
+        ],
+      };
+
+    case "forecast":
+    case "curve":
+    case "cluster":
+      if (!flags.valley_juniper) return { lines: [L("byte", "Hmm, it's switched off. Juniper's by the farmhouse, just north of the gate. Let's ask her!", { mood: "idle" })] };
+      return null; // opens the challenge
 
     default:
       return null;

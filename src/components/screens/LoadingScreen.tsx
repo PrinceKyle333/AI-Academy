@@ -16,6 +16,11 @@ const TIPS = [
   "Learning rate too high? Your loss will explode. Too low? Training takes forever.",
   "Hidden layers let neural networks learn curvy patterns.",
   "Check the daily missions every day to build your streak!",
+  "A decision tree is just a chain of yes/no questions.",
+  "k-nearest neighbors: you are what your neighbors are.",
+  "Blocking a real message is a false positive. Missing spam is a false negative.",
+  "A perfect score on training data can be a warning sign: overfitting!",
+  "Clustering finds groups in data that nobody labeled.",
 ];
 
 export function LoadingScreen({ label = "Loading", progress }: { label?: string; progress?: number }) {

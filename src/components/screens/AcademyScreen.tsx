@@ -19,12 +19,20 @@ import { RegionBanner } from "@/components/hud/RegionBanner";
 import { VisionBench } from "@/components/labs/VisionBench";
 import { PredictionConsole } from "@/components/labs/PredictionConsole";
 import { NetworkForge } from "@/components/labs/NetworkForge";
+import { ParcelSorter } from "@/components/city/ParcelSorter";
+import { CensusKiosk } from "@/components/city/CensusKiosk";
+import { SpamFilter } from "@/components/city/SpamFilter";
+import { HarvestForecast } from "@/components/valley/HarvestForecast";
+import { CurveFitter } from "@/components/valley/CurveFitter";
+import { OrchardGroups } from "@/components/valley/OrchardGroups";
 import { IntroCutscene } from "@/components/hud/IntroCutscene";
 import { ProfileModal } from "@/components/hud/ProfileModal";
 import { bus, bridge } from "@/game/bus";
 import { ARRIVAL, DORM } from "@/game/world/hubLayout";
 import { F_SPAWN } from "@/game/world/forestLayout";
 import { L_SPAWN } from "@/game/world/labLayout";
+import { C_SPAWN } from "@/game/world/cityLayout";
+import { V_SPAWN } from "@/game/world/valleyLayout";
 import { dialogueFor } from "@/data/dialogue";
 import { CHALLENGES, TRAP_IDS, sampleFlag } from "@/data/missions";
 import { REGIONS, isRegionOpen } from "@/data/regions";
@@ -37,19 +45,29 @@ import type { DialogueLine, Interactable, InteractableId, RegionId } from "@/typ
 
 const PhaserGame = dynamic(() => import("@/game/PhaserGame"), { ssr: false });
 
-const ARRIVALS: Partial<Record<RegionId, { x: number; y: number }>> = { hub: ARRIVAL, forest: F_SPAWN, lab: L_SPAWN };
+const ARRIVALS: Partial<Record<RegionId, { x: number; y: number }>> = { hub: ARRIVAL, forest: F_SPAWN, lab: L_SPAWN, city: C_SPAWN, valley: V_SPAWN };
 
 type ChallengeId =
   | "orientation" | "df-label" | "df-clean"
-  | "lab-vision" | "lab-regress" | "lab-forge";
+  | "lab-vision" | "lab-regress" | "lab-forge"
+  | "cc-tree" | "cc-knn" | "cc-filter"
+  | "pv-forecast" | "pv-curve" | "pv-cluster";
 
 const LAB_STATIONS: Record<string, ChallengeId> = { vision: "lab-vision", regress: "lab-regress", forge: "lab-forge" };
+const CITY_STATIONS: Record<string, ChallengeId> = { tree: "cc-tree", knn: "cc-knn", filter: "cc-filter" };
+const VALLEY_STATIONS: Record<string, ChallengeId> = { forecast: "pv-forecast", curve: "pv-curve", cluster: "pv-cluster" };
 
 /** Field challenges that each power one third of a region's landmark. */
-const FIELD: Partial<Record<ChallengeId, { flag: string; ach: string; group: string[]; speaker: "circuit"; praise: string; landmark: string; boss: string }>> = {
+const FIELD: Partial<Record<ChallengeId, { flag: string; ach: string; group: string[]; speaker: "circuit" | "sora" | "juniper"; praise: string; landmark: string; boss: string }>> = {
   "lab-vision": { flag: "vision_done", ach: "sharp_eyes", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "A network that turns pixels into shapes. That's computer vision, rookie.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
   "lab-regress": { flag: "regress_done", ach: "gradient_surfer", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "Your model can predict numbers it has never seen. Prediction Valley's farmers would love you.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
   "lab-forge": { flag: "forge_done", ach: "deep_thinker", group: ["vision_done", "regress_done", "forge_done"], speaker: "circuit", praise: "You designed a network yourself. Hidden layers, activations, the works.", landmark: "The Neural Core", boss: "That's all three. Come find me at the core. Let's bring it online." },
+  "cc-tree": { flag: "tree_done", ach: "tree_master", group: ["tree_done", "knn_done", "filter_done"], speaker: "sora", praise: "Parcels heading to the right docks again! A decision tree you can actually read. Love it.", landmark: "The City Sorter", boss: "That's all three classifiers! Meet me at the Sorter and we'll reboot it." },
+  "cc-knn": { flag: "knn_done", ach: "good_neighbor", group: ["tree_done", "knn_done", "filter_done"], speaker: "sora", praise: "The census is sorted. Turns out you really can judge people by their neighbors. Sort of.", landmark: "The City Sorter", boss: "That's all three classifiers! Meet me at the Sorter and we'll reboot it." },
+  "cc-filter": { flag: "filter_done", ach: "spam_slayer", group: ["tree_done", "knn_done", "filter_done"], speaker: "sora", praise: "Grandma's messages get through and the scams don't. That's a well-tuned threshold.", landmark: "The City Sorter", boss: "That's all three classifiers! Meet me at the Sorter and we'll reboot it." },
+  "pv-forecast": { flag: "forecast_done", ach: "forecaster", group: ["forecast_done", "curve_done", "cluster_done"], speaker: "juniper", praise: "Rain, sun and soil. Simple clues, honest forecast. The farmers will be thrilled.", landmark: "The Forecast Beacon", boss: "That's everything! Come find me by the farm and we'll light the Beacon." },
+  "pv-curve": { flag: "curve_done", ach: "curve_whisperer", group: ["forecast_done", "curve_done", "cluster_done"], speaker: "juniper", praise: "A curve that follows the pattern, not the noise. Now we know when the sunflowers will be ready.", landmark: "The Forecast Beacon", boss: "That's everything! Come find me by the farm and we'll light the Beacon." },
+  "pv-cluster": { flag: "cluster_done", ach: "pattern_finder", group: ["forecast_done", "curve_done", "cluster_done"], speaker: "juniper", praise: "Three kinds of trees, found without a single label. My grandmother would be proud.", landmark: "The Forecast Beacon", boss: "That's everything! Come find me by the farm and we'll light the Beacon." },
 };
 
 interface ActiveDialogue {
@@ -164,6 +182,20 @@ export function AcademyScreen() {
           L("byte", "That dark hologram in the middle must be the Neural Core. Circuit's right next to it!", { mood: "happy" }),
         ]);
       }
+      if (r === "city" && !s.flags.visited_city) {
+        s.setFlags(["visited_city"]);
+        say([
+          L("byte", "Classification City! Neon signs, hover cars... and everything is labeled! I feel right at home.", { mood: "excited" }),
+          L("byte", "That big tower in the plaza must be the City Sorter. Someone's standing next to it. Let's go!", { mood: "happy" }),
+        ]);
+      }
+      if (r === "valley" && !s.flags.visited_valley) {
+        s.setFlags(["visited_valley"]);
+        say([
+          L("byte", "Prediction Valley! Windmills, wheat, chickens... is that a CHICKEN? I've never classified a chicken before!", { mood: "excited" }),
+          L("byte", "There's someone by the farmhouse, just north of here. That must be Juniper.", { mood: "happy" }),
+        ]);
+      }
     },
     [say],
   );
@@ -212,6 +244,14 @@ export function AcademyScreen() {
       if (r === "lab") {
         if (id === "lgate") return setMapOpen(true);
         if (LAB_STATIONS[id] && f.lab_circuit) return setChallenge(LAB_STATIONS[id]);
+      }
+      if (r === "city") {
+        if (id === "cgate") return setMapOpen(true);
+        if (CITY_STATIONS[id] && f.city_sora) return setChallenge(CITY_STATIONS[id]);
+      }
+      if (r === "valley") {
+        if (id === "vgate") return setMapOpen(true);
+        if (VALLEY_STATIONS[id] && f.valley_juniper) return setChallenge(VALLEY_STATIONS[id]);
       }
 
       const result = dialogueFor(id, { name: store.appearance.name, flags: f, region: r });
@@ -387,6 +427,12 @@ export function AcademyScreen() {
         {challenge === "lab-vision" && <VisionBench key="lab-vision" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-vision", st, sc)} />}
         {challenge === "lab-regress" && <PredictionConsole key="lab-regress" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-regress", st, sc)} />}
         {challenge === "lab-forge" && <NetworkForge key="lab-forge" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("lab-forge", st, sc)} />}
+        {challenge === "cc-tree" && <ParcelSorter key="cc-tree" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("cc-tree", st, sc)} />}
+        {challenge === "cc-knn" && <CensusKiosk key="cc-knn" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("cc-knn", st, sc)} />}
+        {challenge === "cc-filter" && <SpamFilter key="cc-filter" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("cc-filter", st, sc)} />}
+        {challenge === "pv-forecast" && <HarvestForecast key="pv-forecast" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-forecast", st, sc)} />}
+        {challenge === "pv-curve" && <CurveFitter key="pv-curve" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-curve", st, sc)} />}
+        {challenge === "pv-cluster" && <OrchardGroups key="pv-cluster" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-cluster", st, sc)} />}
       </AnimatePresence>
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
       <CodexModal open={codexOpen} onClose={() => setCodexOpen(false)} />

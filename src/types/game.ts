@@ -1,6 +1,6 @@
 export type HairStyle = "crop" | "spiky" | "long" | "bob" | "buns" | "mohawk" | "ponytail";
-export type OutfitStyle = "academy" | "jacket" | "hoodie" | "labcoat" | "ranger";
-export type AccessoryStyle = "none" | "scarf" | "headphones" | "visor" | "goggles" | "leafcrown" | "neuralband";
+export type OutfitStyle = "academy" | "jacket" | "hoodie" | "labcoat" | "ranger" | "trench" | "overalls";
+export type AccessoryStyle = "none" | "scarf" | "headphones" | "visor" | "goggles" | "leafcrown" | "neuralband" | "shades";
 
 export interface Appearance {
   name: string;
@@ -15,7 +15,7 @@ export interface Appearance {
 
 export type ByteMood = "idle" | "happy" | "confused" | "sad" | "excited" | "sleep";
 
-export type SpeakerId = "nova" | "pixel" | "circuit" | "echo" | "byte" | "player" | "orion" | "system";
+export type SpeakerId = "nova" | "pixel" | "circuit" | "echo" | "sora" | "juniper" | "byte" | "player" | "orion" | "system";
 
 export interface DialogueLine {
   speaker: SpeakerId;

@@ -56,12 +56,14 @@ export const REGIONS: Record<RegionId, RegionDef> = {
     name: "Classification City",
     tagline: "Everything in its right place.",
     concept: "Classification",
-    scene: null,
-    lockedHint: "Gate still stabilizing",
+    scene: "City",
+    unlockFlag: "lab_restored",
+    lockedHint: "Restore the Neural Network Lab",
     color: "#ff6fb5",
-    music: "academy",
+    music: "city",
     map: { x: 78, y: 30 },
-    shards: [],
+    shards: ["shard-tower", "shard-alley", "shard-fountain"],
+    shardAchievement: "city_seeker",
   },
   lab: {
     id: "lab",
@@ -82,12 +84,14 @@ export const REGIONS: Record<RegionId, RegionDef> = {
     name: "Prediction Valley",
     tagline: "Learning from the past to guess the future.",
     concept: "Prediction & patterns",
-    scene: null,
-    lockedHint: "Gate still stabilizing",
+    scene: "Valley",
+    unlockFlag: "city_restored",
+    lockedHint: "Restore Classification City",
     color: "#ffc857",
-    music: "academy",
+    music: "valley",
     map: { x: 24, y: 78 },
-    shards: [],
+    shards: ["shard-mill", "shard-orchard", "shard-ridge"],
+    shardAchievement: "valley_seeker",
   },
 };
 
@@ -100,6 +104,7 @@ export const ROUTES: [RegionId, RegionId][] = [
   ["hub", "lab"],
   ["hub", "valley"],
   ["forest", "city"],
+  ["lab", "valley"],
 ];
 
 export const isRegionOpen = (id: RegionId, flags: Record<string, boolean>) => {

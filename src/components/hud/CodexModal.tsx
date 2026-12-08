@@ -12,6 +12,8 @@ const CHAPTER_COLOR: Record<(typeof CODEX_CHAPTERS)[number], string> = {
   Data: "#5dffb0",
   Training: "#ffc857",
   Networks: "#a78bfa",
+  Classification: "#ff6fb5",
+  Prediction: "#ff9f43",
 };
 
 export function CodexModal({ open, onClose }: { open: boolean; onClose: () => void }) {

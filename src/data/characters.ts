@@ -49,6 +49,26 @@ export const CHARACTERS: Record<Exclude<SpeakerId, "player">, CharacterDef> = {
       outfit: "jacket", outfitColor: "#1a1d33", accessory: "visor", accentColor: "#a78bfa",
     },
   },
+  sora: {
+    id: "sora",
+    name: "Sora",
+    title: "City Systems Engineer",
+    color: "#ff8fcf",
+    appearance: {
+      name: "Sora", skinTone: "#e0a47a", hairStyle: "mohawk", hairColor: "#5ef2ff",
+      outfit: "trench", outfitColor: "#3a1f5e", accessory: "shades", accentColor: "#ff6fb5",
+    },
+  },
+  juniper: {
+    id: "juniper",
+    name: "Juniper",
+    title: "Valley Forecaster",
+    color: "#ffd166",
+    appearance: {
+      name: "Juniper", skinTone: "#6b4430", hairStyle: "ponytail", hairColor: "#e8b04a",
+      outfit: "overalls", outfitColor: "#3d6fb8", accessory: "scarf", accentColor: "#ffc857",
+    },
+  },
   byte: { id: "byte", name: "BYTE", title: "AI Companion", color: "#5ef2ff" },
   orion: { id: "orion", name: "ORION", title: "Central Intelligence", color: "#ff5e7a" },
   system: { id: "system", name: "System", title: "", color: "#8f9bd0" },

@@ -1,6 +1,6 @@
 export type HairStyle = "crop" | "spiky" | "long" | "bob" | "buns" | "mohawk" | "ponytail";
 export type OutfitStyle = "academy" | "jacket" | "hoodie" | "labcoat" | "ranger" | "trench" | "overalls";
-export type AccessoryStyle = "none" | "scarf" | "headphones" | "visor" | "goggles" | "leafcrown" | "neuralband" | "shades";
+export type AccessoryStyle = "none" | "scarf" | "headphones" | "visor" | "goggles" | "leafcrown" | "neuralband" | "shades" | "halo";
 
 export interface Appearance {
   name: string;

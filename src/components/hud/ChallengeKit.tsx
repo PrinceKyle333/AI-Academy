@@ -14,6 +14,7 @@ const THEMES = {
   lab: { bg: "bg-[radial-gradient(ellipse_at_50%_25%,#2a1d5e_0%,#110f33_50%,#05071a_100%)]", eyebrow: "!text-nebula", bar: "from-nebula to-holo" },
   city: { bg: "bg-[radial-gradient(ellipse_at_50%_25%,#4a1546_0%,#1a0f33_50%,#05071a_100%)]", eyebrow: "!text-[#ff8fcf]", bar: "from-[#ff6fb5] to-holo" },
   valley: { bg: "bg-[radial-gradient(ellipse_at_50%_25%,#4a3414_0%,#1c1a1f_50%,#05071a_100%)]", eyebrow: "!text-sun", bar: "from-sun to-ember" },
+  core: { bg: "bg-[radial-gradient(ellipse_at_50%_30%,#123a55_0%,#0d1238_50%,#05071a_100%)]", eyebrow: "!text-holo", bar: "from-holo to-leaf" },
 };
 
 export function ChallengeFrame({

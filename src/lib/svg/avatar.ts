@@ -166,6 +166,11 @@ export function avatarSvg(a: Appearance, opts: { portrait?: boolean; scale?: num
         <path d="M34 29.5 L47 29.5 L46 36.5 Q40.5 39 35 36.5 Z" fill="#141838" stroke="${OUTLINE}" stroke-width="1.2"/>
         <path d="M19.5 31.5 L24 31.5 M36.5 31.5 L41 31.5" stroke="${acc}" stroke-width="1.4" stroke-linecap="round"/>`);
       break;
+    case "halo":
+      add(`<ellipse cx="32" cy="6.5" rx="15" ry="3.6" fill="none" stroke="${acc}" stroke-width="2.4" opacity=".9"/>
+        <ellipse cx="32" cy="6.5" rx="15" ry="3.6" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="6 5" opacity=".9"/>
+        <circle cx="32" cy="2.9" r="2" fill="#5dffb0" stroke="${OUTLINE}" stroke-width=".8"/>`);
+      break;
     case "goggles":
       add(`<path d="M13 19 Q32 13 51 19" stroke="#1d2450" stroke-width="3" fill="none"/>
         <circle cx="25" cy="17.5" r="5.5" fill="${acc}" opacity=".9" stroke="#1d2450" stroke-width="2"/>

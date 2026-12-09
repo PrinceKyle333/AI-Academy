@@ -2,7 +2,7 @@ export interface AchievementDef {
   id: string;
   title: string;
   description: string;
-  icon: "bot" | "users" | "graduation" | "sparkles" | "gem" | "map" | "camera" | "tag" | "search" | "trees" | "brain" | "eye" | "chart" | "network" | "calendar" | "flame" | "book" | "building" | "sprout" | "mail" | "users2" | "trending" | "cluster";
+  icon: "bot" | "users" | "graduation" | "sparkles" | "gem" | "map" | "camera" | "tag" | "search" | "trees" | "brain" | "eye" | "chart" | "network" | "calendar" | "flame" | "book" | "building" | "sprout" | "crown" | "star" | "mail" | "users2" | "trending" | "cluster";
   xp: number;
 }
 
@@ -37,6 +37,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: "pattern_finder", title: "Pattern Finder", description: "Hit every target in Orchard Groups.", icon: "cluster", xp: 35 },
   { id: "valley_restored", title: "Tomorrow's Harvest", description: "Light the Forecast Beacon in Prediction Valley.", icon: "sprout", xp: 50 },
   { id: "valley_seeker", title: "Field Scout", description: "Find all 3 hidden data shards in Prediction Valley.", icon: "gem", xp: 30 },
+  { id: "orion_restored", title: "ORION Reborn", description: "Reboot ORION and save NEXUS.", icon: "crown", xp: 100 },
+  { id: "all_shards", title: "Shard Hoarder", description: "Find every data shard in NEXUS.", icon: "gem", xp: 60 },
+  { id: "star_student", title: "Star Student", description: "Earn 3 stars in every challenge.", icon: "star", xp: 100 },
 ];
 
 export const achievementById = (id: string) => ACHIEVEMENTS.find((a) => a.id === id);

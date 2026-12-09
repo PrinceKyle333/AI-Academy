@@ -69,6 +69,13 @@ Controls: **WASD / arrow keys** to move, **click or tap** to walk, **E** (or tap
   - *Orchard Groups*: k-means clustering, step by step (assign, move, repeat), then use the elbow chart to find how many kinds of tree there are.
 - **Collectibles**: 11 Codex cards in two new chapters (Classification and Prediction), 10 new achievements, and new cosmetics: Neon Trenchcoat, Valley Overalls and City Shades.
 
+## What's in Phase 6
+
+- **Finale "Rebooting ORION"**: once every region is restored, rebuild ORION's learning pipeline in order (define, collect, clean, split, train, evaluate, deploy). Then choose the right tool for five real problems: classification, regression, clustering or simple rules.
+- **Ending**: ORION's hologram becomes whole again, followed by an ending cutscene with a summary of your journey (stars, shards, Codex, achievements, steps).
+- **Post-game**: NEXUS stays open. Replay challenges for 3 stars, finish the 32-card Codex and keep your daily streak.
+- **Collectibles**: 3 Codex cards in a new chapter (The Big Picture), 3 achievements ("ORION Reborn", "Star Student" for 3 stars everywhere and "Shard Hoarder" for all 15 shards), and the ORION Halo.
+
 ## Architecture
 
 ```
@@ -83,6 +90,7 @@ src/
                           CodexModal, DailyModal, RegionBanner, MetricChart
     labs/                 TensorFlow.js labs: VisionBench, PredictionConsole, NetworkForge
     city/, valley/        Classification City and Prediction Valley mini-games (plain JS math)
+    finale/               PipelineChallenge + EndingCutscene
   game/                   Phaser only
     PhaserGame.tsx        Mounts the game (loaded client-side via next/dynamic)
     bus.ts                Typed React <-> Phaser event bus
@@ -110,4 +118,4 @@ Design decisions:
 - ~~**Phase 3**: TensorFlow.js laboratories (image classification, regression, neural network builder) with real training, plus loss/accuracy charts.~~ Done.
 - ~~**Phase 4**: daily missions, more cosmetics and collectibles, polish.~~ Done.
 - ~~**Phase 5**: Classification City and Prediction Valley.~~ Done.
-- **Phase 6**: the ORION finale, ending and post-game.
+- ~~**Phase 6**: the ORION finale, ending and post-game.~~ Done.

@@ -48,6 +48,7 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
   "pv-forecast": { id: "pv-forecast", title: "Harvest Forecast", baseXp: 180, xpPerStar: 45, maxScore: 100 },
   "pv-curve": { id: "pv-curve", title: "Curve Fitter", baseXp: 180, xpPerStar: 45, maxScore: 3 },
   "pv-cluster": { id: "pv-cluster", title: "Orchard Groups", baseXp: 180, xpPerStar: 45, maxScore: 3 },
+  "core-pipeline": { id: "core-pipeline", title: "Rebooting ORION", baseXp: 250, xpPerStar: 60, maxScore: 12 },
 };
 
 export const ORIENTATION: MissionDef & ChallengeDef = {
@@ -192,7 +193,34 @@ export const TOMORROWS_HARVEST: MissionDef = {
   },
 };
 
-export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA, SPARK_THE_NEURONS, WHO_GOES_THERE, TOMORROWS_HARVEST];
+export const REBOOTING_ORION: MissionDef = {
+  id: "core-1",
+  title: "Rebooting ORION",
+  region: "hub",
+  location: "Nexus Academy · ORION Signal",
+  type: "Finale: the full machine learning pipeline",
+  story:
+    "Every region is restored, and ORION's knowledge clusters are back. But knowledge isn't enough: ORION has to remember how to learn. Professor Nova needs you to rebuild ORION's learning pipeline, step by step, using everything you've learned.",
+  objectives: [
+    { id: "nova", label: "Report to Professor Nova", hint: "Professor Nova is on the academy steps, as always.", flags: ["finale_nova"] },
+    { id: "pipeline", label: "Rebuild ORION's learning pipeline at the ORION Signal", hint: "The ORION Signal is the hologram in the middle of the academy plaza.", flags: ["pipeline_done"] },
+    { id: "reboot", label: "Reboot ORION", hint: "Watch ORION come back online!", flags: ["orion_restored"] },
+  ],
+  challenges: ["core-pipeline"],
+  doneFlag: "orion_restored",
+  unlockFlag: "valley_restored",
+  learning: {
+    concept: "The machine learning pipeline",
+    points: [
+      "Every ML project follows the same loop: define the problem, collect data, label and clean it, split it, train, evaluate, then deploy and keep watching.",
+      "Pick the right tool: classification for categories, regression for numbers, clustering for finding groups, and plain rules when the logic is simple.",
+      "Never test a model on the data it trained on.",
+      "A model in the real world needs watching: the world changes, and models go stale.",
+    ],
+  },
+};
+
+export const MISSIONS: MissionDef[] = [ORIENTATION, SEEDS_OF_DATA, SPARK_THE_NEURONS, WHO_GOES_THERE, TOMORROWS_HARVEST, REBOOTING_ORION];
 export const missionById = (id: string) => MISSIONS.find((m) => m.id === id);
 
 /** A mission is available once its region (and its own unlock flag, if any) is open. */

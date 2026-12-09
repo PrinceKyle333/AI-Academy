@@ -125,6 +125,7 @@ export const useGameStore = create<GameState>()(
           const total = region ? region.shards.length : TOTAL_SHARDS;
           toast({ kind: "shard", title: `Data shard ${n}/${total}`, detail: `${region ? `${region.name} · ` : ""}+${SHARD_XP} XP` });
           if (region?.shardAchievement && n >= total) get().unlockAchievement(region.shardAchievement);
+          if (shards.length >= TOTAL_SHARDS) get().unlockAchievement("all_shards");
           get().bumpStat("shards");
         },
 
@@ -150,6 +151,8 @@ export const useGameStore = create<GameState>()(
               },
             })),
           );
+          const all = get().missions;
+          if (Object.keys(CHALLENGES).every((c) => all[c]?.status === "completed" && all[c].stars >= 3)) get().unlockAchievement("star_student");
           return { xp, firstClear, improved: stars > prevStars };
         },
 

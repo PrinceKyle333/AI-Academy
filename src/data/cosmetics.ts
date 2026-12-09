@@ -30,6 +30,7 @@ export const ACCESSORIES: CosmeticOption<AccessoryStyle>[] = [
   { id: "leafcrown", label: "Leaf Crown", unlock: { achievement: "forest_seeker" } },
   { id: "neuralband", label: "Neural Headband", unlock: { achievement: "lab_restored" } },
   { id: "shades", label: "City Shades", unlock: { achievement: "city_seeker" } },
+  { id: "halo", label: "ORION Halo", unlock: { achievement: "orion_restored" } },
 ];
 
 export const SKIN_TONES = ["#fde0c8", "#f1c7a5", "#e0a67a", "#c68863", "#a8704e", "#8d5a3c", "#6b4430", "#4a2f22"];

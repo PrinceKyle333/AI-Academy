@@ -102,7 +102,16 @@ export const CODEX: CodexCard[] = [
   { id: "kmeans", chapter: "Prediction", title: "k-Means Clustering", flag: "cluster_done", hint: "Group the orchard at the Orchard Barn.",
     body: "Place k centers, assign every point to its nearest center, move each center to the middle of its points, repeat.",
     example: "Three centers settle into the apple, pear and plum parts of the orchard." },
+  { id: "pipeline", chapter: "The Big Picture", title: "The ML Pipeline", flag: "pipeline_done", hint: "Rebuild ORION's learning pipeline.",
+    body: "Define the problem, collect data, label and clean it, split it, train, evaluate, deploy, and keep monitoring.",
+    example: "Everything you did from the Data Forest to the Neural Core." },
+  { id: "tool", chapter: "The Big Picture", title: "The Right Tool", flag: "pipeline_done", hint: "Rebuild ORION's learning pipeline.",
+    body: "Classification for categories, regression for numbers, clustering for groups, and simple rules when the logic is simple.",
+    example: "A thermostat doesn't need a neural network." },
+  { id: "monitor", chapter: "The Big Picture", title: "Models in the Real World", flag: "orion_restored", hint: "Reboot ORION.",
+    body: "The world changes, so deployed models must be watched, re-tested and retrained with fresh data.",
+    example: "A spam filter from 10 years ago misses today's tricks." },
 ];
 
 export const unlockedCodex = (flags: Record<string, boolean>) => CODEX.filter((c) => flags[c.flag]);
-export const CODEX_CHAPTERS = ["Foundations", "Data", "Training", "Networks", "Classification", "Prediction"] as const;
+export const CODEX_CHAPTERS = ["Foundations", "Data", "Training", "Networks", "Classification", "Prediction", "The Big Picture"] as const;

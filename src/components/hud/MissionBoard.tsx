@@ -52,7 +52,7 @@ export function MissionBoard({ open, onClose, onStart, onOpenMap }: { open: bool
   const completed = record?.status === "completed";
   const fieldMissions = MISSIONS.filter((m) => m.id !== ORIENTATION.id && missionUnlocked(m, flags));
   const lockedMissions = MISSIONS.filter((m) => !missionUnlocked(m, flags));
-  const lockHint = (m: MissionDef) => REGIONS[m.region].lockedHint;
+  const lockHint = (m: MissionDef) => (m.unlockFlag === "valley_restored" ? "Restore Prediction Valley" : REGIONS[m.region].lockedHint);
 
   return (
     <Modal open={open} onClose={onClose} title="Mission Board" eyebrow="Nexus Academy · Active Missions" width="max-w-3xl">
@@ -87,7 +87,7 @@ export function MissionBoard({ open, onClose, onStart, onOpenMap }: { open: bool
             const done = missionComplete(m, flags);
             return (
               <Panel key={m.id} tone={done ? "default" : "holo"} innerClassName="p-5 sm:p-6">
-                <MissionHeader mission={m} stars={missionStars(m, records)} sub={done ? "Region restored" : "In progress"} />
+                <MissionHeader mission={m} stars={missionStars(m, records)} sub={done ? (m.region === "hub" ? "ORION restored" : "Region restored") : "In progress"} />
                 <p className="mt-4 text-[15px] leading-relaxed text-ink/90">{m.story}</p>
                 <Objectives mission={m} />
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line/50 pt-5">
@@ -98,9 +98,15 @@ export function MissionBoard({ open, onClose, onStart, onOpenMap }: { open: bool
                       </span>
                     ))}
                   </div>
-                  <Button variant={done ? "secondary" : "primary"} icon={<MapIcon size={18} />} onClick={onOpenMap}>
-                    Open world map
-                  </Button>
+                  {m.region === "hub" ? (
+                    <Button variant={done ? "secondary" : "primary"} icon={<MapPin size={18} />} onClick={onClose}>
+                      {done ? "Close" : "To the ORION Signal"}
+                    </Button>
+                  ) : (
+                    <Button variant={done ? "secondary" : "primary"} icon={<MapIcon size={18} />} onClick={onOpenMap}>
+                      Open world map
+                    </Button>
+                  )}
                 </div>
               </Panel>
             );

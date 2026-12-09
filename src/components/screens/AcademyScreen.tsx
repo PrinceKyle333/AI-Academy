@@ -25,6 +25,8 @@ import { SpamFilter } from "@/components/city/SpamFilter";
 import { HarvestForecast } from "@/components/valley/HarvestForecast";
 import { CurveFitter } from "@/components/valley/CurveFitter";
 import { OrchardGroups } from "@/components/valley/OrchardGroups";
+import { PipelineChallenge } from "@/components/finale/PipelineChallenge";
+import { EndingCutscene } from "@/components/finale/EndingCutscene";
 import { IntroCutscene } from "@/components/hud/IntroCutscene";
 import { ProfileModal } from "@/components/hud/ProfileModal";
 import { bus, bridge } from "@/game/bus";
@@ -51,7 +53,8 @@ type ChallengeId =
   | "orientation" | "df-label" | "df-clean"
   | "lab-vision" | "lab-regress" | "lab-forge"
   | "cc-tree" | "cc-knn" | "cc-filter"
-  | "pv-forecast" | "pv-curve" | "pv-cluster";
+  | "pv-forecast" | "pv-curve" | "pv-cluster"
+  | "core-pipeline";
 
 const LAB_STATIONS: Record<string, ChallengeId> = { vision: "lab-vision", regress: "lab-regress", forge: "lab-forge" };
 const CITY_STATIONS: Record<string, ChallengeId> = { tree: "cc-tree", knn: "cc-knn", filter: "cc-filter" };
@@ -97,9 +100,10 @@ export function AcademyScreen() {
   const [codexOpen, setCodexOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
   const [banner, setBanner] = useState<RegionId | null>(null);
+  const [ending, setEnding] = useState(false);
   const [controlsHint, setControlsHint] = useState(true);
 
-  const locked = !ready || !introSeen || !!dialogue || boardOpen || mapOpen || !!challenge || settingsOpen || profileOpen || codexOpen || dailyOpen;
+  const locked = !ready || !introSeen || !!dialogue || boardOpen || mapOpen || !!challenge || settingsOpen || profileOpen || codexOpen || dailyOpen || ending;
 
   useEffect(() => {
     bridge.locked = locked;
@@ -234,6 +238,7 @@ export function AcademyScreen() {
           return;
         }
         if (id === "gate" && f.quiz_done) return setMapOpen(true);
+        if (id === "orion" && f.finale_nova && !f.pipeline_done) return setChallenge("core-pipeline");
       }
       if (r === "forest") {
         if (id === "fgate") return setMapOpen(true);
@@ -366,6 +371,27 @@ export function AcademyScreen() {
       }
     }
 
+    if (id === "core-pipeline") {
+      const firstTime = !s.flags.pipeline_done;
+      s.setFlags(["pipeline_done"]);
+      if (firstTime) {
+        say(
+          [
+            L("system", "ORION LEARNING PIPELINE — REBUILT · 7/7 STEPS · TOOLS CALIBRATED"),
+            L("nova", `Now, ${s.appearance.name}. Send the pipeline to ORION.`),
+            L("system", "REBOOTING ORION...", { event: "orion_reboot" }),
+            L("orion", "...SIGNAL INTEGRITY: 100%. ALL CLUSTERS ONLINE. LEARNING: ACTIVE."),
+            L("byte", "IT WORKED! ORION is back! ORION IS BACK!", { mood: "excited" }),
+          ],
+          () => {
+            const st = useGameStore.getState();
+            st.setFlags(["orion_restored"]);
+            st.unlockAchievement("orion_restored");
+            setEnding(true);
+          },
+        );
+      }
+    }
   };
 
   const regionName = REGIONS[region].name;
@@ -433,12 +459,25 @@ export function AcademyScreen() {
         {challenge === "pv-forecast" && <HarvestForecast key="pv-forecast" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-forecast", st, sc)} />}
         {challenge === "pv-curve" && <CurveFitter key="pv-curve" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-curve", st, sc)} />}
         {challenge === "pv-cluster" && <OrchardGroups key="pv-cluster" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("pv-cluster", st, sc)} />}
+        {challenge === "core-pipeline" && <PipelineChallenge key="core-pipeline" onExit={() => setChallenge(null)} onFinish={(st, sc) => finishChallenge("core-pipeline", st, sc)} />}
       </AnimatePresence>
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
       <CodexModal open={codexOpen} onClose={() => setCodexOpen(false)} />
       <DailyModal open={dailyOpen} onClose={() => setDailyOpen(false)} />
       <RegionBanner region={ready && introSeen && !dialogue ? banner : null} onDone={() => setBanner(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} onProgressReset={() => router.push("/")} />
+
+      <AnimatePresence>
+        {ending && (
+          <EndingCutscene
+            name={appearance.name}
+            onDone={() => {
+              setEnding(false);
+              audio.setTheme(REGIONS[useGameStore.getState().region].music);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {ready && !introSeen && <IntroCutscene name={appearance.name} onDone={() => useGameStore.getState().setFlags(["intro_seen"])} />}

@@ -85,7 +85,9 @@ function ObjectiveTracker() {
           </ul>
           {done && (
             <p className="mt-2 text-xs text-holo">
-              {mission.region === "hub"
+              {mission.doneFlag === "orion_restored"
+                ? "ORION is whole again. Go for 3 stars everywhere and finish your Codex!"
+                : mission.region === "hub"
                   ? "Report back to Professor Nova, then head through the World Gate!"
                   : "Report back to Professor Nova at the academy!"}
             </p>
@@ -112,8 +114,8 @@ function ByteHint() {
       ? `Our next mission is in the ${REGIONS[mission.region].name}. Open the map or use the World Gate to travel there.`
       : left > 0
         ? `There ${left === 1 ? "is" : "are"} still ${left} data shard${left === 1 ? "" : "s"} hidden in the ${r.name}. Try the far corners!`
-        : flags.valley_restored
-          ? "Every region is restored! Let's try the daily missions, collect Codex cards, and go for 3 stars everywhere."
+        : flags.orion_restored
+          ? "We saved NEXUS! Now let's try the daily missions, collect every Codex card, and go for 3 stars everywhere."
           : "Everything's done here! Let's check the World Gate.";
 
   // Pop the hint up briefly whenever the objective changes

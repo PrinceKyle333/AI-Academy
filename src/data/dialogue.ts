@@ -53,11 +53,20 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           ],
         };
       }
-      if (flags.valley_restored && flags.nova_valley_report) {
+      if (flags.orion_restored) {
         return {
           lines: [
-            L("nova", "ORION remembers everything again, but it still can't learn. I'm studying the logs to work out what's missing."),
-            L("nova", "Until then, NEXUS is yours to explore. Go for 3 stars, find the last shards, and keep your daily streak alive."),
+            L("nova", `Listen to that hum, ${name}. ORION is whole again, and learning every second.`),
+            L("nova", "The academy will be teaching your missions to first-years for decades. Come back anytime: there are always better scores to chase and new data to collect."),
+            L("byte", "And sandwiches to identify! I'm VERY good at those now.", { mood: "excited" }),
+          ],
+        };
+      }
+      if (flags.finale_nova) {
+        return {
+          lines: [
+            L("nova", "ORION is waiting for you at the plaza. Rebuild its learning pipeline, step by step, the way you learned it."),
+            L("byte", "We've got this. We literally did every step already!", { mood: "happy" }),
           ],
         };
       }
@@ -66,11 +75,12 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
           lines: [
             L("nova", `${name}. The Forecast Beacon is lit. Every region of NEXUS is restored.`),
             L("nova", "ORION's knowledge is back: data from the forest, neurons from the lab, classes from the city, predictions from the valley."),
-            L("nova", "But something is still wrong. ORION remembers what it learned, yet it has forgotten how to learn. I need time to find out why."),
-            L("byte", "ORION forgot how to learn? That's like me forgetting how to beep. Terrifying.", { mood: "confused" }),
+            L("nova", "But knowledge alone isn't intelligence. ORION has forgotten how to put it together: how to learn. Its learning pipeline is scrambled."),
+            L("nova", "You know that pipeline better than anyone now. You've walked every step of it. Go to the ORION Signal and rebuild it."),
+            L("byte", "This is it! The big one! I'm only a little bit nervous. 61% nervous.", { mood: "excited" }),
           ],
-          setFlags: ["nova_valley_report"],
-          xp: 25,
+          setFlags: ["finale_nova"],
+          xp: 30,
         };
       }
       if (flags.city_restored && flags.nova_city_report) {
@@ -187,7 +197,13 @@ export function dialogueFor(id: InteractableId, ctx: Ctx): DialogueResult | null
     case "orion":
       return {
         lines: [
-          ...(flags.valley_restored
+          ...(flags.orion_restored
+            ? [
+                L("orion", "NEXUS CORE ▓▓▓▓▓▓▓▓▓▓ SIGNAL INTEGRITY: 100% ░ ALL CLUSTERS ONLINE ░ LEARNING: ACTIVE"),
+                L("orion", `Hello, ${name}. I am learning from today's data: 40,212 new examples. Thank you for teaching me how.`),
+                L("byte", "ORION said hello to US! I'm putting this in my long-term memory. Forever.", { mood: "excited" }),
+              ]
+            : flags.valley_restored
             ? [
                 L("orion", "NEXUS CORE ▓▓▓▓▓▓▓▓░ SIGNAL INTEGRITY: 82% ░ ALL CLUSTERS RESTORED ░ LEARNING PIPELINE: SCRAMBLED"),
                 L("orion", "I remember... everything. But I cannot... learn. Help me... put the pieces in order..."),

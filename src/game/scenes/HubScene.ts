@@ -106,6 +106,7 @@ export class HubScene extends ExploreScene {
     });
     this.marker("board", BOARD.x, BOARD.y - 232);
     this.marker("gate", GATE.x, GATE.y - 300);
+    this.marker("orion", PLAZA.x, PLAZA.y - 290);
   }
 
   private buildAmbience() {
@@ -143,6 +144,12 @@ export class HubScene extends ExploreScene {
 
   protected onSceneEvent(e: string) {
     if (e === "byte_wake") this.wakeByte();
+    if (e === "orion_reboot") {
+      this.cameras.main.flash(900, 93, 255, 176);
+      this.orion.setRestored(true);
+      audio.play("levelup");
+      this.burst(PLAZA.x, this.orion.coreY, [0x5dffb0, 0x5ef2ff, 0xffc857, 0xff6fb5], 90);
+    }
   }
 
   private wakeByte() {
@@ -171,14 +178,18 @@ export class HubScene extends ExploreScene {
     // Nova only ever gives the newest report (same order as her dialogue), so only that one counts.
     const novaHasNews = !f.met_nova
       ? true
-      : f.valley_restored
-        ? !f.nova_valley_report
-        : f.city_restored
-          ? !f.nova_city_report
-          : f.lab_restored
-            ? !f.nova_lab_report
-            : !!f.forest_restored && !f.nova_forest_report;
+      : f.orion_restored
+        ? false
+        : f.valley_restored
+          ? !f.finale_nova
+          : f.city_restored
+            ? !f.nova_city_report
+            : f.lab_restored
+              ? !f.nova_lab_report
+              : !!f.forest_restored && !f.nova_forest_report;
     this.showMarker("nova", novaHasNews);
+    this.showMarker("orion", !!f.finale_nova && !f.pipeline_done);
+    if (f.orion_restored) this.orion?.setRestored(true);
     this.showMarker("pixel", !!f.met_nova && !f.met_pixel);
     this.showMarker("circuit", !!f.met_nova && !f.met_circuit);
     this.showMarker("board", !!f.met_pixel && !!f.met_circuit && !f.quiz_done);
